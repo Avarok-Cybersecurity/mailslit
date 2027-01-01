@@ -51,7 +51,7 @@ title = "One mail whose HTML is wrapped in RTF"
 caption = "The median of 89 mails on a GitHub-hosted runner, each time the median of 5 processes. Raw data is committed; the chart is generated from it."
 unit = "ms, lower is better"
 rows = [
-  { match = "mailslit", label = "mailslit 0.1.0", ours = true },
+  { match = "mailslit", label = "mailslit 0.2.0", ours = true },
   { match = "extract_msg", label = "extract-msg 0.60.2", ours = false },
 ]
 

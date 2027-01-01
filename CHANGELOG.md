@@ -22,7 +22,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Signed messages are read by an own MIME reader instead of Python's `email` package, which makes them faster.
+- Signed messages are read by an own MIME reader instead of Python's `email` package, which makes them faster: 9.8 ms instead of
+  61 ms for six of them, on the same kind of machine.
+- Importing the package takes 22 ms instead of 6 ms there, because it does more. What only saving needs is loaded when it is used.
 - `attachments` is a package, as in extract-msg; the imports stay the same.
 
 ## [0.1.0] - 2027-01-01

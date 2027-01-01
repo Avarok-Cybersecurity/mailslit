@@ -17,3 +17,4 @@ For a PDF file extract-msg starts wkhtmltopdf, a browser engine, once for every 
 what takes time there is packing pictures.
 
 Importing extract-msg loads its 21 dependencies. mailslit loads one extension module and its own files.
+Version 0.2 has more of them than 0.1 and starts about 16 ms later; what only saving needs is loaded when it is used.
