@@ -7,7 +7,8 @@ from functools import cached_property
 from typing import TYPE_CHECKING
 
 from . import _mailslit
-from ._msg_file import MSGFile
+from ._bodies import Saveable
+from ._common import CommonFields
 from .enums import BodyTypes, DeencapType, ErrorBehavior, RecipientType
 from .exceptions import DeencapMalformedData, StandardViolationError
 from .recipient import Recipient
@@ -18,11 +19,10 @@ if TYPE_CHECKING:
     from typing import Any
 
 
-class MessageBase(MSGFile):
+class MessageBase(Saveable, CommonFields):
     """What mails, posts, appointments and the other items have in common."""
 
     recipientTypeClass: type[IntEnum] = RecipientType
-    crlf = "\n"
 
     def _start(self) -> None:
         self.recipients  # noqa: B018

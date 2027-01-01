@@ -36,6 +36,14 @@ pub struct Entry {
     pub size: u64,
     /// What lies directly in this storage, sorted by name.
     pub children: Vec<EntryId>,
+    /// The class of the object that a storage holds.
+    pub class_id: [u8; 16],
+    /// Bits whose meaning belongs to the program that wrote the file.
+    pub state_bits: u32,
+    /// When a storage was made, in steps of 100 ns since 1601; 0 for unknown.
+    pub created: u64,
+    /// When it was changed last.
+    pub modified: u64,
     pub(super) start: u32,
 }
 
@@ -102,6 +110,10 @@ fn parse(raw: &[u8], wide: bool) -> Result<(Entry, Links)> {
         kind,
         size: if wide { size } else { size & 0xFFFF_FFFF },
         children: Vec::new(),
+        class_id: raw[80..96].try_into().map_err(|_| Error::Truncated)?,
+        state_bits: long(96)?,
+        created: u64_at(raw, 100).ok_or(Error::Truncated)?,
+        modified: u64_at(raw, 108).ok_or(Error::Truncated)?,
         start: long(116)?,
     };
     Ok((entry, Links { left: long(68)?, right: long(72)?, child: long(76)? }))

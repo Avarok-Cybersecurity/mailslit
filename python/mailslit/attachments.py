@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 import random
 import string
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from ._attachment_base import READ_ONLY, AttachmentBase
+from . import _save
+from ._attachment_base import AttachmentBase
 from .enums import AttachmentType, ErrorBehavior
 from .exceptions import (
     FeatureNotImplemented,
@@ -17,8 +19,9 @@ from .exceptions import (
 )
 
 if TYPE_CHECKING:
-    from typing import Any, NoReturn
+    from typing import Any
 
+_log = logging.getLogger(__name__)
 _NO_DATA = {
     0: "extract-msg does not support attachments of type afNone.",
     2: "extract-msg does not support attachments of type afByReference. "
@@ -30,6 +33,7 @@ class Attachment(AttachmentBase):
     """A file."""
 
     type = AttachmentType.DATA
+    _is_file = True
 
     @cached_property
     def data(self) -> Any:
@@ -46,6 +50,9 @@ class Attachment(AttachmentBase):
 
     def getFilename(self, **kwargs) -> str | None:
         return self._asked_name(kwargs) or self.randomFilename
+
+    def _save_to(self, target, options):
+        return _save.save_file(target, self, self.data, options)
 
 
 class EmbeddedMsgAttachment(AttachmentBase):
@@ -68,12 +75,16 @@ class EmbeddedMsgAttachment(AttachmentBase):
     def getFilename(self, **kwargs) -> str | None:
         return kwargs.get("customFilename") or self.name
 
+    def _save_to(self, target, options):
+        return _save.save_embedded(target, self, options)
+
 
 class WebAttachment(AttachmentBase):
     """A link to a file that was not sent."""
 
     type = AttachmentType.WEB
     _NO_NAME = "Cannot get the filename of a web attachment."
+    _NOT_SAVED = "Web attachments cannot be saved."
 
     @property
     def data(self) -> Any:
@@ -88,7 +99,7 @@ class BrokenAttachment(AttachmentBase):
     """An attachment that could not be read, and that an option told to tolerate."""
 
     type = AttachmentType.BROKEN
-    _NO_NAME = "Broken attachments cannot be saved."
+    _NO_NAME = _NOT_SAVED = "Broken attachments cannot be saved."
 
 
 class UnsupportedAttachment(AttachmentBase):
@@ -124,20 +135,23 @@ def read(msg, number, name, behavior):
     except (NotImplementedError, FeatureNotImplemented, UnrecognizedMSGTypeError):
         if not behavior & tolerated:
             raise
+        _log.exception("Error processing attachment at %s", name)
     except InvalidFileFormatError:
         if kind is UnsupportedAttachment:
             kind, tolerated = BrokenAttachment, ErrorBehavior.ATTACH_BROKEN
         if not behavior & tolerated:
             raise
+        _log.exception("Error processing attachment at %s", name)
     return kind(msg, number, path)
 
 
-class SignedAttachment:
+class SignedAttachment(_save.SavedAttachment):
     """A file inside a signed message."""
 
     type = AttachmentType.SIGNED
     cid = contentId = None
     hidden = False
+    _is_file = True
 
     def __init__(self, msg, part, data, name) -> None:
         self.msg = msg
@@ -153,5 +167,8 @@ class SignedAttachment:
     def dataType(self) -> Any:
         return type(self.data)
 
-    def save(self, **kwargs) -> NoReturn:
-        raise NotImplementedError(READ_ONLY)
+    def getFilename(self, **kwargs) -> str | None:
+        return kwargs.get("customFilename") or self.name
+
+    def _save_to(self, target, options):
+        return _save.save_file(target, self, self.data, options)

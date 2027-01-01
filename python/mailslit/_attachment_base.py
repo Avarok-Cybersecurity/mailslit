@@ -5,21 +5,24 @@ from __future__ import annotations
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+from ._save import SavedAttachment
 from ._storage import Storage
 from .enums import AttachmentType
 
 if TYPE_CHECKING:
     import datetime
-    from typing import Any, NoReturn
-
-READ_ONLY = "mailslit only reads: write `data` to a path of your own choice."
+    from typing import Any
 
 
-class AttachmentBase(Storage):
+class AttachmentBase(SavedAttachment, Storage):
     """What all kinds have in common."""
 
     type = AttachmentType.UNKNOWN
     _NO_NAME = "Unsupported attachments cannot be saved."
+
+    _NOT_SAVED = "Unsupported attachments cannot be saved."
+    #: Whether ``data`` is the content of a file.
+    _is_file = False
 
     def __init__(self, msg, number, path) -> None:
         super().__init__(msg._shared, number, path, msg._decode, msg._string_type)
@@ -128,6 +131,3 @@ class AttachmentBase(Storage):
 
     def _asked_name(self, kwargs):
         return kwargs.get("customFilename") or (kwargs.get("contentId") and self.cid) or self.name
-
-    def save(self, **kwargs) -> NoReturn:
-        raise NotImplementedError(READ_ONLY)

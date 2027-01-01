@@ -104,12 +104,10 @@ def test_messages_inside_messages_have_a_limit():
         mailslit.openMsg(build(recipe))
 
 
-def test_names_are_given_and_never_used():
+def test_names_are_given_and_never_used_as_paths(tmp_path):
     item = mailslit.openMsg(FIXTURES[1].read_bytes())
     assert item.attachments[0].longFilename == "../../etc/passwd"
-    for call in (item.save, item.attachments[0].save, item.saveAttachments, item.saveRaw):
-        with pytest.raises(NotImplementedError):
-            call()
+    assert item.attachments[0].save(customPath=tmp_path)[1] == str(tmp_path / "....etcpasswd")
 
 
 def test_dates_out_of_range_stay_numbers():

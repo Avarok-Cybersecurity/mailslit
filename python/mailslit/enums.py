@@ -2,6 +2,64 @@
 
 from enum import IntEnum, IntFlag
 
+from ._enums_calendar import (  # noqa: F401
+    AppointmentAuxilaryFlag,
+    AppointmentColor,
+    AppointmentStateFlag,
+    BusyStatus,
+    ClientIntentFlag,
+    IconIndex,
+    MeetingObjectChange,
+    MeetingType,
+    RecurCalendarType,
+    RecurDOW,
+    RecurEndType,
+    RecurFrequency,
+    RecurMonthNthWeek,
+    RecurPatternType,
+    RecurPatternTypeSpecificWeekday,
+    ResponseStatus,
+    ResponseType,
+    ServerProcessingAction,
+    TZFlag,
+)
+from ._enums_ids import (  # noqa: F401
+    AddressBookType,
+    AttachmentPermissionType,
+    ContactAddressIndex,
+    DisplayType,
+    EntryIDType,
+    EntryIDTypeHex,
+    MacintoshEncoding,
+    MessageFormat,
+    MessageType,
+    OORBodyFormat,
+    WrappedType,
+)
+from ._enums_people import (  # noqa: F401
+    BCImageAlignment,
+    BCImageSource,
+    BCLabelFormat,
+    BCTemplateID,
+    BCTextFormat,
+    ContactLinkState,
+    ElectronicAddressProperties,
+    Gender,
+    LogFlags,
+    NoteColor,
+    PostalAddressID,
+    RetentionFlags,
+    SideEffect,
+    TaskAcceptance,
+    TaskHistory,
+    TaskMode,
+    TaskMultipleRecipients,
+    TaskOwnership,
+    TaskRequestType,
+    TaskState,
+    TaskStatus,
+)
+
 
 class AttachmentType(IntEnum):
     """What an attachment is."""
@@ -72,6 +130,18 @@ class MeetingRecipientType(IntEnum):
     SENDABLE_RESOURCE_OBJECT = 3
 
 
+class DirectoryEntryType(IntEnum):
+    UNALLOCATED = 0
+    STORAGE = 1
+    STREAM = 2
+    ROOT_STORAGE = 5
+
+
+class Color(IntEnum):
+    RED = 0
+    BLACK = 1
+
+
 class NamedPropertyType(IntEnum):
     NUMERICAL_NAMED = 0
     STRING_NAMED = 1
@@ -94,6 +164,17 @@ class RecipientType(IntEnum):
     TO = 1
     CC = 2
     BCC = 3
+
+
+class SaveType(IntEnum):
+    """What a call to ``save`` has written."""
+
+    CUSTOM = -1
+    NONE = 0
+    FILE = 1
+    FILES = 2
+    FOLDER = 3
+    FOLDERS = 4
 
 
 class Sensitivity(IntEnum):

@@ -7,12 +7,15 @@
 mod directory;
 mod header;
 mod stream;
+mod tree;
+mod write;
 
 use crate::bytes::u32_at;
 use crate::{Error, Limits, Result};
 use alloc::vec::Vec;
 pub use directory::{Entry, EntryKind};
 use header::Header;
+pub use write::{write, NewEntry};
 
 /// Sector numbers from here on have a special meaning.
 const MAX_REGULAR_SECTOR: u32 = 0xFFFF_FFFA;

@@ -31,6 +31,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.scripts]
+mailslit = "mailslit.__main__:main"
+
 [project.urls]
 Homepage = "https://mailslit.avarok.net"
 Repository = "https://github.com/Avarok-Cybersecurity/mailslit"

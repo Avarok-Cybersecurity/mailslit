@@ -81,6 +81,12 @@ def finds(reader, text, line):
     return any(order in text or order in bare for order in orders(reader, line))
 
 
+def leftward(text):
+    """What a reader gave for the lines that run from right to left, for the report of a fault."""
+    found = (line for line in text.splitlines() if re.search("[\u0590-\u06ff\ufb1d-\ufefc]", line))
+    return " | ".join(ascii(line) for line in found)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--text", type=pathlib.Path)
@@ -97,6 +103,7 @@ def main():
             missing = [line for line in lines if not finds(reader, found, line)]
             print(f"{reader}: {len(lines) - len(missing)} of {len(lines)} lines found")
             complaints += [f"{reader} does not find {line!r}" for line in missing]
+            complaints += [f"{reader} has {leftward(text)}"] * bool(missing)
     print("\n".join(complaints[:40]))
     print(f"{len(arguments.files)} files, {len(complaints)} faults")
     sys.exit(1 if complaints else 0)

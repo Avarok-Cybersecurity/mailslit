@@ -5,12 +5,24 @@ class ExMsgBaseException(Exception):
     """The base of all of them."""
 
 
+class ConversionError(ExMsgBaseException):
+    """Something that could not be turned into another format."""
+
+
+class DataNotFoundError(ExMsgBaseException):
+    """A body was asked for that the message does not have."""
+
+
 class DeencapMalformedData(ExMsgBaseException):
     """RTF, compressed or not, that cannot be read."""
 
 
 class FeatureNotImplemented(ExMsgBaseException):
     """Something that this package does not do."""
+
+
+class IncompatibleOptionsError(ExMsgBaseException):
+    """Options that exclude each other."""
 
 
 class InvalidFileFormatError(ExMsgBaseException):
@@ -23,6 +35,14 @@ class InvalidPropertyIdError(ExMsgBaseException, ValueError):
 
 class LimitExceededError(InvalidFileFormatError):
     """More of something than this package reads; extract-msg has no such limits."""
+
+
+class MimetypeFailureError(ExMsgBaseException):
+    """A picture whose type is not known."""
+
+
+class SecurityError(ExMsgBaseException):
+    """Something that has to be allowed first."""
 
 
 class StandardViolationError(InvalidFileFormatError):

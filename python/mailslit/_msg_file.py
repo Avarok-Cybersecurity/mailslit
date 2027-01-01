@@ -7,16 +7,19 @@ from typing import TYPE_CHECKING
 
 from . import _codecs, _values, attachments
 from ._storage import Storage
+from ._targets import Target
 from .enums import ErrorBehavior, Importance, InsecureFeatures, Priority, Sensitivity
 from .exceptions import LimitExceededError, StandardViolationError
 from .msg_path import MSGPath
+from .ole_writer import exported, put
 
 if TYPE_CHECKING:
-    from typing import NoReturn
+    from typing import Any
 
     from typing_extensions import Self
 
     from .attachments import AttachmentBase, SignedAttachment
+    from .enums import SaveType
     from .properties import Named
 
 #: Messages inside messages.
@@ -50,6 +53,8 @@ class MSGFile(Storage):
         unicode = shared.reader.find(number, "__substg1.0_001A001F") is not None
         page = (None if unicode else 28605) if props is None else props.code_page
         self._page = page
+        if not depth:
+            shared.filename = self.filename
         self._string_type = _values.UNICODE if page is None else _values.ANSI
         self._decode = _codecs.decoder(page, self.overrideEncoding)
         self.errorBehavior = ErrorBehavior(kwargs.get("errorBehavior", ErrorBehavior.THROW))
@@ -70,6 +75,14 @@ class MSGFile(Storage):
 
     def __repr__(self) -> str:
         return f"<{type(self).__name__} {self.classType}>"
+
+    def exportBytes(self, allowBadEmbed: bool = False) -> bytes:
+        """This item as a file of its own, as it was read."""
+        return exported(self, allowBadEmbed)
+
+    def export(self, path: Any, allowBadEmbed: bool = False) -> None:
+        """Writes it to a path, or to an object with ``write()``."""
+        put(self.exportBytes(allowBadEmbed), path)
 
     def close(self) -> None:
         """Lets go of the file. What was read stays."""
@@ -182,7 +195,14 @@ class MSGFile(Storage):
     def slistDir(self, streams=True, storages=False, includePrefix=True) -> tuple[str, ...]:
         return tuple(sorted(map(str, self.listDir(streams, storages, includePrefix))))
 
-    def _only_reads(self, *_, **__) -> NoReturn:
-        raise NotImplementedError("mailslit only reads messages; it does not write or convert them")
+    def saveAttachments(self, skipHidden: bool = False, **options: Any) -> None:
+        """Writes the attachments that are not hidden, without a folder of their own."""
+        with Target(options) as target:
+            for attachment in self.attachments:
+                if not attachment.hidden:
+                    attachment._save_to(target, options)
 
-    save = saveAttachments = saveRaw = export = exportBytes = _only_reads
+    def save(self, **_: Any) -> tuple[SaveType, str | None]:
+        raise NotImplementedError(
+            f"Saving is not yet supported for the {type(self).__name__} class."
+        )
