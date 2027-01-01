@@ -1,0 +1,16 @@
+name: Feature request
+description: Something in a .msg file that mailslit does not read, or an API you need.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What you need
+      description: The attribute or function, and what your program does with it.
+    validations:
+      required: true
+  - type: textarea
+    id: upstream
+    attributes:
+      label: Does extract-msg have it?
+      description: Link the documentation page if so. Please don't paste its source.

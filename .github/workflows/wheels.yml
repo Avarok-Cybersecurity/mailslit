@@ -1,0 +1,113 @@
+name: Wheels
+
+# Builds the wheels (abi3: one per system for every CPython from 3.9 on) and the source package, and
+# tests them installed, never from the source tree. CI calls this on changes, release.yml for a release.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: 4
+
+jobs:
+  wheel:
+    name: ${{ matrix.target }} ${{ matrix.manylinux }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64, manylinux: auto, native: true }
+          - { os: ubuntu-latest, target: aarch64, manylinux: auto, native: false }
+          - { os: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2, native: false }
+          - { os: macos-latest, target: aarch64, manylinux: auto, native: true }
+          - { os: macos-latest, target: x86_64, manylinux: auto, native: false }
+          - { os: windows-latest, target: x64, manylinux: auto, native: true }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python scripts/registry-readme.py "$GITHUB_SHA"
+        shell: bash
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: v1.17.0
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked -o dist
+      - name: test the built wheel
+        if: matrix.native
+        shell: bash
+        run: |
+          python -m pip install pytest==9.2.0
+          python -m pip install --no-index --find-links dist mailslit
+          python -m pytest -q -p no:cacheprovider tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  python:
+    name: Python ${{ matrix.python }}
+    needs: wheel
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # pytest 9 needs Python 3.10; 8.4.2 is the last release for 3.9, which setup-python has
+          # only for the older image.
+          - { python: "3.9", pytest: "8.4.2", os: ubuntu-24.04 }
+          - { python: "3.10", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.11", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.13", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.14", pytest: "9.2.0", os: ubuntu-latest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel-ubuntu-latest-x86_64-auto
+          path: dist
+      - run: |
+          python -m pip install "pytest==${{ matrix.pytest }}"
+          python -m pip install --no-index --find-links dist mailslit
+          python -m pytest -q -p no:cacheprovider tests
+
+  sdist:
+    name: source package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python scripts/registry-readme.py "$GITHUB_SHA"
+        shell: bash
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: v1.17.0
+          command: sdist
+          args: -o dist
+      - name: build and test from the source package
+        run: |
+          python -m pip install pytest==9.2.0 dist/*.tar.gz
+          python -m pytest -q -p no:cacheprovider tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error

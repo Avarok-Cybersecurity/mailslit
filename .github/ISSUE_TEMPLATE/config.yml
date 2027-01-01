@@ -1,0 +1,7 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Avarok-Cybersecurity/mailslit/security/advisories/new
+    about: >-
+      A panic, a hang, or memory out of proportion to the file. Please report these privately.
+      See SECURITY.md.

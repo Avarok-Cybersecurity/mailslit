@@ -1,0 +1,28 @@
+name: Bug report
+description: A value that differs from extract-msg 0.60.2, an error on a good file, or a slowdown.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The call, what you expected, and what mailslit gave instead.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: How to get such a file
+      description: "Never attach a message that somebody sent. Name the program that wrote it, or show the property or the piece of RTF, with private names replaced."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mailslit version or commit, Python or Rust version, system
+    validations:
+      required: true
+  - type: textarea
+    id: compat
+    attributes:
+      label: What extract-msg 0.60.2 gives (if known)
