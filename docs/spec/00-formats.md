@@ -12,7 +12,7 @@ documents. Where a chapter of this directory is silent, these documents decide.
 | Property names and numbers | [MS-OXPROPS] Exchange Server Protocols Master Property List | 20 May 2025 |
 | Compressed RTF | [MS-OXRTFCP] Rich Text Format (RTF) Compression Algorithm | 20 May 2025 |
 | HTML and plain text inside RTF | [MS-OXRTFEX] Rich Text Format (RTF) Extensions Algorithm | 20 May 2025 |
-| RTF itself | [MSFT-RTF] Rich Text Format Specification 1.9.1 | March 2008 |
+| RTF itself | [MSFT-RTF] Rich Text Format Specification 1.9.1 | March 2008, as [MS-OXRTFEX] refers to it |
 
 All of them are at <https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/> and, for [MS-CFB],
 <https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/>.
