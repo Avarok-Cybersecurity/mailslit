@@ -21,4 +21,22 @@ The group is the prefix of `id`; `04-rtf-html.md` names them.
   five random characters are written `?????`;
 - `named` is a list of `[name, guid, getNamedProp(name, guid)]`.
 
+## `save-*`, `format-*`, `items-*`, `write-*`: calls on a message
+
+Run by `tools/runcase.py`, which compares (`runcase.py MODULE FILE...`) or records (`--record`). Each case starts in a new empty directory.
+`recipe` and `options` as above. `file`: the message is written under this name to another directory and opened by its path; otherwise `openMsg` gets bytes.
+`before`: files that exist at the start. `calls`: `[attribute path]` reads, `[path, {keywords}, positional...]` calls. Arguments: `{"Path": ...}`, `{"ZipFile": name, "mode": ...}`,
+`{"BytesIO": 1}`. `expect.returns` has one value per call, then the content of each `BytesIO`. `expect.files` is every file afterwards; a name
+with `/` at the end is an empty folder.
+- `$CWD` stands for the directory of the case, also inside files. Files outside of it begin with `$CWD/../../`.
+- Files and bytes: text; `{"b64"}`; `{"len", "sha256"}` from 4000 bytes on; `{"zip": [[name, content], ...]}` in order; `{"cfb": {stream: content}}` for compound files.
+- `{"tuple": [...]}`, `{"list"}`, `{"dict": [[key, value], ...]}`, `{"enum"}`, `{"flags", "value"}`, `{"datetime"}`, `{"timedelta": seconds}`; `{"object": class, attribute: value, ...}` for structures.
+- `{"error", "message"}`: raised. System error numbers are written `?`. The message of system errors was taken on macOS.
+
+| File | Topic |
+|---|---|
+| `save-folders`, `save-names` | names of folders and files, hostile names, collisions |
+| `save-options` | formats, missing bodies, other options |
+| `save-embedded`, `save-zip` | embedded and signed messages; archives |
+
 **Time zone:** the run used `TZ=Europe/Berlin`. `date`, `receivedTime`, `createdAt` and the built `Date` header depend on it.

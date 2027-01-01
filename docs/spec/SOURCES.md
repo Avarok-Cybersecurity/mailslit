@@ -32,10 +32,11 @@ Python 3.12.16 (PSF licence): the `email` package and the codecs define part of 
 
 ## Inputs
 
-- All inputs in `cases/` were written for this specification, with `tools/mkmsg.py` and `tools/mkcfb.py` (original,
+- All inputs in `cases/` were written for this specification, with `tools/mkmsg.py`, `tools/mkcfb.py`, `tools/readcfb.py` and `tools/runcase.py` (original,
   MIT OR Apache-2.0, standard library only, written from [MS-CFB], [MS-OXMSG] and [MS-OXRTFCP]).
 - Test files of Apache POI (Apache-2.0, https://github.com/apache/poi) were opened with the target to check the rules. None of
   their content is reproduced.
+- Parts 06 to 10 were recorded with the same versions in a new environment, on macOS; other public test messages were used to check the rules, and nothing of them is reproduced.
 
 ## Not used
 
