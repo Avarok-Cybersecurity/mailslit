@@ -30,12 +30,16 @@ lark 1.3.1 (MIT), tzlocal 5.4.5 (MIT), beautifulsoup4 4.15.0 (MIT), ebcdic 2.0.1
 results: tzlocal for `tzinfo`, ebcdic for code pages, olefile for file errors.
 Python 3.12.16 (PSF licence): the `email` package and the codecs define part of the behaviour.
 
+Prepared HTML was observed through Beautiful Soup 4.15.0. The behaviour around `wkhtmltopdf` was observed with a stand-in script that records its
+arguments and input; the program itself was not installed.
+
 ## Inputs
 
-- All inputs in `cases/` were written for this specification, with `tools/mkmsg.py` and `tools/mkcfb.py` (original,
+- All inputs in `cases/` were written for this specification, with `tools/mkmsg.py`, `tools/mkcfb.py`, `tools/readcfb.py` and `tools/runcase.py` (original,
   MIT OR Apache-2.0, standard library only, written from [MS-CFB], [MS-OXMSG] and [MS-OXRTFCP]).
 - Test files of Apache POI (Apache-2.0, https://github.com/apache/poi) were opened with the target to check the rules. None of
   their content is reproduced.
+- Parts 06 to 10 were recorded with the same versions in a new environment, on macOS; other public test messages were used to check the rules, and nothing of them is reproduced.
 
 ## Not used
 
