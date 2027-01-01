@@ -1,0 +1,61 @@
+[build-system]
+requires = ["maturin==1.17.0"]
+build-backend = "maturin"
+
+[project]
+name = "mailslit"
+version = "0.1.0"
+description = "Reads Outlook .msg files: the reading API of extract-msg on a core written in Rust, with no Python dependencies"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+authors = [{ name = "Thomas Braun" }]
+keywords = ["outlook", "msg", "email", "extract-msg", "rtf", "attachments", "parser", "rust"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Communications :: Email",
+    "Topic :: Office/Business",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://mailslit.avarok.net"
+Repository = "https://github.com/Avarok-Cybersecurity/mailslit"
+Documentation = "https://mailslit.avarok.net/docs/"
+Changelog = "https://github.com/Avarok-Cybersecurity/mailslit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Avarok-Cybersecurity/mailslit/issues"
+
+[tool.maturin]
+manifest-path = "crates/mailslit-py/Cargo.toml"
+python-source = "python"
+module-name = "mailslit._mailslit"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+# The tools of the specification are its author's.
+extend-exclude = ["docs/spec"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["N"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mailslit"]
+known-local-folder = ["cases", "conftest", "differences", "mkmsg", "mkcfb"]

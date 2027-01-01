@@ -1,0 +1,157 @@
+"""What is attached to a message. Names are whatever the sender wrote: never use one as a path."""
+
+from __future__ import annotations
+
+import random
+import string
+from functools import cached_property
+from typing import TYPE_CHECKING
+
+from ._attachment_base import READ_ONLY, AttachmentBase
+from .enums import AttachmentType, ErrorBehavior
+from .exceptions import (
+    FeatureNotImplemented,
+    InvalidFileFormatError,
+    StandardViolationError,
+    UnrecognizedMSGTypeError,
+)
+
+if TYPE_CHECKING:
+    from typing import Any, NoReturn
+
+_NO_DATA = {
+    0: "extract-msg does not support attachments of type afNone.",
+    2: "extract-msg does not support attachments of type afByReference. "
+    "Contact the developer for support.",
+}
+
+
+class Attachment(AttachmentBase):
+    """A file."""
+
+    type = AttachmentType.DATA
+
+    @cached_property
+    def data(self) -> Any:
+        return self._stream(0x3701, 0x0102)
+
+    @cached_property
+    def randomFilename(self) -> str:
+        letters = random.choices(string.ascii_uppercase + string.digits, k=5)
+        return f"UnknownFilename {''.join(letters)}.bin"
+
+    def regenerateRandomName(self) -> str:
+        self.__dict__.pop("randomFilename", None)
+        return self.randomFilename
+
+    def getFilename(self, **kwargs) -> str | None:
+        return self._asked_name(kwargs) or self.randomFilename
+
+
+class EmbeddedMsgAttachment(AttachmentBase):
+    """A message."""
+
+    type = AttachmentType.MSG
+
+    def __init__(self, msg, number, path, data) -> None:
+        super().__init__(msg, number, path)
+        self._data = data
+
+    @property
+    def data(self) -> Any:
+        return self._data
+
+    @property
+    def name(self) -> str | None:
+        return f"{self.displayName}.msg" if self.displayName else super().name
+
+    def getFilename(self, **kwargs) -> str | None:
+        return kwargs.get("customFilename") or self.name
+
+
+class WebAttachment(AttachmentBase):
+    """A link to a file that was not sent."""
+
+    type = AttachmentType.WEB
+    _NO_NAME = "Cannot get the filename of a web attachment."
+
+    @property
+    def data(self) -> Any:
+        raise NotImplementedError("Cannot get the data of a web attachment.")
+
+    @property
+    def dataType(self) -> Any:
+        return None
+
+
+class BrokenAttachment(AttachmentBase):
+    """An attachment that could not be read, and that an option told to tolerate."""
+
+    type = AttachmentType.BROKEN
+    _NO_NAME = "Broken attachments cannot be saved."
+
+
+class UnsupportedAttachment(AttachmentBase):
+    """An attachment of a kind that is not read, and that an option told to tolerate."""
+
+    type = AttachmentType.UNSUPPORTED
+
+
+def read(msg, number, name, behavior):
+    """The attachment in a storage."""
+    reader, path = msg._shared.reader, (*msg._path, name)
+    base = AttachmentBase(msg, number, path)
+    method = base._fixed(0x3705, default=None)
+    data = reader.find(number, "__substg1.0_37010102")
+    if data is not None and not reader.is_storage(data):
+        return Attachment(msg, number, path)
+    kind, tolerated = UnsupportedAttachment, ErrorBehavior.ATTACH_NOT_IMPLEMENTED
+    try:
+        inner = reader.find(number, "__substg1.0_3701000D")
+        if inner is not None and reader.is_storage(inner):
+            if method not in (None, 5):
+                raise FeatureNotImplemented("Objects of other programs are not read.")
+            return EmbeddedMsgAttachment(
+                msg, number, path, msg._open_inner(inner, (*path, "__substg1.0_3701000D"))
+            )
+        if method == 7:
+            return WebAttachment(msg, number, path)
+        if method == 1:
+            kind, tolerated = BrokenAttachment, ErrorBehavior.STANDARDS_VIOLATION
+            raise StandardViolationError("Attachments of type data MUST have a data stream.")
+        unknown = f"Could not determine attachment type ({method})!"
+        raise NotImplementedError(_NO_DATA.get(method or 0, unknown))
+    except (NotImplementedError, FeatureNotImplemented, UnrecognizedMSGTypeError):
+        if not behavior & tolerated:
+            raise
+    except InvalidFileFormatError:
+        if kind is UnsupportedAttachment:
+            kind, tolerated = BrokenAttachment, ErrorBehavior.ATTACH_BROKEN
+        if not behavior & tolerated:
+            raise
+    return kind(msg, number, path)
+
+
+class SignedAttachment:
+    """A file inside a signed message."""
+
+    type = AttachmentType.SIGNED
+    cid = contentId = None
+    hidden = False
+
+    def __init__(self, msg, part, data, name) -> None:
+        self.msg = msg
+        self.emailMessage = part
+        self.data = self.asBytes = data
+        self.name = self.longFilename = self.shortFilename = name
+        self.mimetype = part.get_content_type()
+
+    def __repr__(self) -> str:
+        return f"<SignedAttachment {self.name!r}>"
+
+    @property
+    def dataType(self) -> Any:
+        return type(self.data)
+
+    def save(self, **kwargs) -> NoReturn:
+        raise NotImplementedError(READ_ONLY)
