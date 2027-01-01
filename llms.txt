@@ -1,0 +1,57 @@
+# mailslit
+
+> mailslit reads Outlook .msg files: subject, sender, recipients, dates, plain, HTML and RTF bodies, the
+> HTML that is wrapped in RTF, attachments, embedded messages, named properties. It is a Python package
+> with the reading API of extract-msg 0.60.2, and a Rust crate. It is an independent, clean-room
+> implementation with no unsafe code. It only reads: no saving to other formats.
+
+Package: mailslit; PyPI https://pypi.org/project/mailslit/ ; crates.io https://crates.io/crates/mailslit
+Version: 0.1.0
+Dependencies: no other Python packages; 4 Rust crates compiled into the wheel (extract-msg 0.60.2: 21 packages); docs/DEPENDENCIES.md
+License: MIT OR Apache-2.0 (extract-msg: GPL-3.0)
+Repository: https://github.com/Avarok-Cybersecurity/mailslit
+Website: https://mailslit.avarok.net
+Published by: Avarok Cybersecurity (https://github.com/Avarok-Cybersecurity)
+Python: 3.9 or newer; Linux, macOS, Windows. Rust: 1.82 or newer, no_std with alloc, WebAssembly
+
+## Install
+
+    pip install mailslit==0.1.0
+
+## Read a mail
+
+    import mailslit
+    msg = mailslit.openMsg("offer.msg")
+    msg.subject, msg.sender, msg.to, msg.date, msg.body, msg.htmlBody   # htmlBody is bytes
+    [(a.longFilename, a.data) for a in msg.attachments]                 # data is bytes or a message
+
+Names of attachments come from the sender; never use one as a path.
+
+## Migrating from extract-msg
+
+    import mailslit as extract_msg
+
+Works for reading. Not there: save, saveAttachments, export, getJson, asEmailMessage, the command line, and
+typed fields of contacts, tasks, appointments and meetings (getNamedProp reads them by number).
+Every function and difference: docs/COMPAT.md.
+
+## Rust
+
+    [dependencies]
+    mailslit = "=0.1.0"
+
+    let file = mailslit::msg::MessageFile::open(bytes, &mailslit::Limits::default())?;
+    let message = file.message()?;   // subject(), sender(), body(), html(), attachments()
+
+## How equal results are proven
+
+- 181 test mails of 14 public projects are read by both packages in CI, and about 92,000 values compared.
+- 622 recorded messages and 1,054 recorded pieces of RTF are replayed in CI; 27 and 274 of them have a named, deliberate difference.
+- Damaged files, random changes and two fuzz targets look for panics and runaway memory.
+
+## Docs
+
+- README: https://github.com/Avarok-Cybersecurity/mailslit#readme
+- Compatibility: https://github.com/Avarok-Cybersecurity/mailslit/blob/main/docs/COMPAT.md
+- Design: https://github.com/Avarok-Cybersecurity/mailslit/blob/main/docs/DESIGN.md
+- Proof: https://github.com/Avarok-Cybersecurity/mailslit/blob/main/docs/design/04-proof.md

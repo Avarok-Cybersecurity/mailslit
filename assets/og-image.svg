@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="mailslit: reads Outlook .msg files, in Python and Rust">
+  <title>mailslit: reads Outlook .msg files, in Python and Rust</title>
+  <rect width="1200" height="630" fill="#14110f"/>
+  <svg x="80" y="96" width="176" height="176" viewBox="0 0 64 64">
+  <mask id="fold"><rect width="64" height="64" fill="#fff"/><path d="M13 34.5 L32 47.5 L51 34.5" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></mask>
+  <path d="M5 27 H59 V53 A4 4 0 0 1 55 57 H9 A4 4 0 0 1 5 53 Z" fill="#ff9ec4" mask="url(#fold)"/>
+  <path d="M5 22.5 L5 17.5 L50 6.5 L51.6 12 Z" fill="#ff9ec4"/>
+  <path d="M36 21 L62 14.5 L62 20 L42 24 Z" fill="#7ee8d4"/>
+  </svg>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="296" y="215" font-size="108" font-weight="700" fill="#faf3ee">mailslit</text>
+    <text x="80" y="362" font-size="44" font-weight="600" fill="#faf3ee">Reads Outlook .msg files, in Python and Rust</text>
+    <text x="80" y="420" font-size="30" fill="#cdbfb6">The reading API of extract-msg, without its 21 dependencies</text>
+    <text x="80" y="470" font-size="30" fill="#cdbfb6">Text, HTML out of RTF, people, dates, attachments, messages inside messages</text>
+    <text x="80" y="560" font-size="24" fill="#cdbfb6">MIT OR Apache-2.0 · github.com/Avarok-Cybersecurity/mailslit</text>
+  </g>
+</svg>

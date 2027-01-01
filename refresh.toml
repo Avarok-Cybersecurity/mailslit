@@ -1,0 +1,76 @@
+# GeoHarness's project-site generator (adapter project) reads this file: the values it cannot derive
+# from pyproject.toml, geoharness.toml, the generated .avarok/site.json or the committed benchmark
+# results. Reference: GeoHarness docs/project-sites.md.
+
+manifest = "pyproject.toml"
+contact = "contact@avarok.net"
+docsDirs = ["docs", "docs/design"]
+docsDescription = "The {name} documentation: function-by-function compatibility with {replaces.name} {replaces.version}, design notes, how equal values are checked and the benchmark method."
+homeCards = ["How it works", "What this does not prove"]
+
+[software]
+programmingLanguage = ["Python", "Rust"]
+applicationSubCategory = "Python package and Rust library"
+
+[hero]
+headline = "Outlook mails in Python, without the GPL and without 21 packages."
+lede = "Reads .msg files with the names and values of {replaces.name}: people, dates, text, the HTML that hides inside RTF, attachments and messages inside messages. It only reads. MIT OR Apache-2.0, safe Rust inside."
+actions = [
+  { label = "Get started", href = "/#quick-start" },
+  { label = "See the benchmarks", href = "/#benchmarks" },
+]
+migration = [
+  "# requirements.txt and one import",
+  "- extract-msg==0.60.2",
+  "+ mailslit==0.1.0",
+  "- import extract_msg",
+  "+ import mailslit as extract_msg",
+]
+
+[[stats]]
+label = "faster than extract-msg 0.60.2"
+sub = "{ours} vs {theirs} ms · every public test mail that both read"
+from = { file = "RESULTS", key = "package", where = { group = "all" }, metric = "total_ms", ours = "mailslit", theirs = "extract_msg", better = "lower" }
+
+[[stats]]
+label = "values compared"
+sub = "of 181 public mails, with extract-msg 0.60.2, on every change"
+value = "92,000"
+
+[[stats]]
+label = "other Python packages"
+sub = "4 Rust crates are compiled in; extract-msg 0.60.2 has 21"
+value = "0"
+
+[bench]
+file = "RESULTS"
+key = "package"
+where = { group = "HTML in RTF" }
+metric = "median_ms"
+title = "One mail whose HTML is wrapped in RTF"
+caption = "The median mail of the group on an {cpu}, each time the median of 5 processes. Raw data is committed; the chart is generated from it."
+unit = "ms, lower is better"
+rows = [
+  { match = "mailslit", label = "mailslit 0.1.0", ours = true },
+  { match = "extract_msg", label = "extract-msg 0.60.2", ours = false },
+]
+
+[[nav]]
+label = "Docs"
+href = "/docs/"
+
+[[nav]]
+label = "Benchmarks"
+href = "/#benchmarks"
+
+[[nav]]
+label = "Compatibility"
+href = "/docs/compat/"
+
+[[nav]]
+label = "GitHub"
+href = "{repo}"
+
+[[nav]]
+label = "PyPI"
+href = "{registry}"

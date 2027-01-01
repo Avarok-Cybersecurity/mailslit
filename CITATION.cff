@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "mailslit"
+abstract: >-
+  Reads Outlook .msg files: subject, people, dates, plain, HTML and RTF bodies, HTML out of RTF,
+  attachments and embedded messages. A Rust crate without dependencies or unsafe code, and a Python
+  package with the reading API of extract-msg.
+authors:
+  - family-names: "Braun"
+    given-names: "Thomas"
+version: "0.1.0"
+license: "MIT OR Apache-2.0"
+repository-code: "https://github.com/Avarok-Cybersecurity/mailslit"
+url: "https://mailslit.avarok.net"
+keywords:
+  - "outlook"
+  - "msg"
+  - "email"
+  - "rtf"
+  - "python"
+  - "rust"
