@@ -1,7 +1,7 @@
 {
   "name": "mailslit",
   "input": "bench/results/2027-01-01-amd-epyc-7763-64-core-processor.jsonl",
-  "ours": { "id": "mailslit", "label": "mailslit 0.1.0" },
+  "ours": { "id": "mailslit", "label": "mailslit 0.2.0" },
   "theirs": { "id": "extract_msg", "label": "extract-msg 0.60.2" },
   "headline": "all",
   "groups": [
@@ -10,8 +10,10 @@
     { "id": "HTML", "label": "mails with stored HTML" },
     { "id": "RTF or text", "label": "mails with RTF or text only" },
     { "id": "signed", "label": "signed mails" },
+    { "id": "saving", "label": "saving as HTML, with attachments" },
+    { "id": "PDF", "label": "saving as PDF" },
     { "id": "one mail from the start", "label": "one mail, Python started for it" },
     { "id": "import", "label": "importing the package" }
   ],
-  "chart": ["HTML in RTF", "HTML", "RTF or text", "signed", "one mail from the start", "import"]
+  "chart": ["HTML in RTF", "HTML", "RTF or text", "signed", "saving", "PDF", "one mail from the start", "import"]
 }

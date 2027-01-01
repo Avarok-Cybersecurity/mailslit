@@ -1,13 +1,13 @@
 # Design
 
-mailslit reads one kind of file: Outlook's `.msg`. A mail in it is a small file system (a compound
+mailslit reads one kind of file, Outlook's `.msg`, and saves what is in it. A mail in it is a small file system (a compound
 file) whose files hold the properties of the message. The bodies can be plain text, HTML, or RTF that
 was made from HTML and has to be turned back.
 
 | Note | What it covers |
 |---|---|
 | [01-interface.md](design/01-interface.md) | why the Python API is extract-msg's, and what was left out |
-| [02-architecture.md](design/02-architecture.md) | the two crates, the package, and what each layer knows |
+| [02-architecture.md](design/02-architecture.md) | the crates, the package, and what each layer knows |
 | [03-speed.md](design/03-speed.md) | where the time went and what was done about it |
 | [04-proof.md](design/04-proof.md) | how equal results and harmless failure are checked |
 | [05-bench.md](design/05-bench.md) | how the benchmarks are measured |
@@ -20,5 +20,5 @@ Rules the code keeps:
 - **No `unsafe`.** The workspace forbids it. The connection to Python is `pyo3`'s.
 - **No I/O in the core.** It gets bytes and gives values: `no_std` with `alloc`, and nothing from the
   host inside WebAssembly. The Python package opens the files.
-- **Names of attachments are never used as paths.** Nothing here writes a file.
+- **Names of attachments are never used as paths.** One function makes a safe name out of them, and one place writes files.
 - **No dependencies** of the crate; four crates inside the Python wheel, all of them for `pyo3`.

@@ -2,7 +2,7 @@
 """Write a [MS-CFB] version 3 compound file from {"storage/stream": bytes}.
 
 Original work, written from [MS-CFB] only. Standard library only. A value of None makes an
-empty storage. The result is limited to 109 FAT sectors (about 7 MB).
+empty storage. clsids maps storage paths to class ids. The result is limited to 109 FAT sectors (about 7 MB).
 """
 import struct
 import uuid
@@ -17,7 +17,7 @@ class Node:
         self.name, self.kind, self.data = name, kind, data
         self.kids, self.start, self.size = [], 0, len(data)
         self.left = self.right = self.child = NOSTREAM
-        self.black = 1
+        self.black, self.clsid = 1, bytes(16)
 
 
 def sort_key(node):
@@ -47,8 +47,9 @@ def pad(data, unit):
     return data + b"\0" * (-len(data) % unit)
 
 
-def write_cfb(tree):
+def write_cfb(tree, clsids=None):
     root = Node("Root Entry", 5)
+    root.clsid = MSG_CLSID.bytes_le
     for path, data in tree.items():
         here = root
         parts = path.split("/")
@@ -62,6 +63,11 @@ def write_cfb(tree):
             here.kids.append(Node(parts[-1], 2, data))
         elif not any(k.name == parts[-1] for k in here.kids):
             here.kids.append(Node(parts[-1], 1))
+    for path, clsid in (clsids or {}).items():
+        here = root
+        for part in path.split("/"):
+            here = next(k for k in here.kids if k.name == part)
+        here.clsid = uuid.UUID(clsid).bytes_le
     order = []
 
     def number(node):
@@ -105,9 +111,8 @@ def write_cfb(tree):
     rows = b""
     for node in order:
         name = (node.name + "\0").encode("utf-16-le")
-        clsid = MSG_CLSID.bytes_le if node.kind == 5 else bytes(16)
         rows += struct.pack("<64sHBBIII16sIQQIQ", name, len(name), node.kind, node.black,
-                            node.left, node.right, node.child, clsid, 0, 0, 0,
+                            node.left, node.right, node.child, node.clsid, 0, 0, 0,
                             node.start if node.kind != 1 else 0, node.size)
     blank = struct.pack("<64sHBBIII16sIQQIQ", b"", 0, 0, 0, FREE, FREE, FREE, b"", 0, 0, 0, 0, 0)
     rows += blank * (-(len(rows) // 128) % 4)

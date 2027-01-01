@@ -14,7 +14,7 @@ applicationSubCategory = "Python package and Rust library"
 
 [hero]
 headline = "Outlook mails in Python, without the GPL and without 21 packages."
-lede = "Reads .msg files with the names and values of {replaces.name}: people, dates, text, the HTML that hides inside RTF, attachments and messages inside messages. It only reads. MIT OR Apache-2.0, safe Rust inside."
+lede = "Reads .msg files with the names and values of {replaces.name}: people, dates, text, the HTML that hides inside RTF, attachments and messages inside messages. Saves them as PDF, HTML or text. MIT OR Apache-2.0, safe Rust inside."
 actions = [
   { label = "Get started", href = "/#quick-start" },
   { label = "See the benchmarks", href = "/#benchmarks" },
@@ -22,7 +22,7 @@ actions = [
 migration = [
   "# requirements.txt and one import",
   "- extract-msg==0.60.2",
-  "+ mailslit==0.1.0",
+  "+ mailslit==0.2.0",
   "- import extract_msg",
   "+ import mailslit as extract_msg",
 ]
@@ -35,7 +35,7 @@ from = { file = "bench/results/2027-01-01-amd-epyc-7763-64-core-processor.jsonl"
 [[stats]]
 label = "values compared"
 sub = "of 181 public mails, with extract-msg 0.60.2, on every change"
-value = "92,000"
+value = "142,778"
 
 [[stats]]
 label = "other Python packages"
@@ -51,7 +51,7 @@ title = "One mail whose HTML is wrapped in RTF"
 caption = "The median of 89 mails on a GitHub-hosted runner, each time the median of 5 processes. Raw data is committed; the chart is generated from it."
 unit = "ms, lower is better"
 rows = [
-  { match = "mailslit", label = "mailslit 0.1.0", ours = true },
+  { match = "mailslit", label = "mailslit 0.2.0", ours = true },
   { match = "extract_msg", label = "extract-msg 0.60.2", ours = false },
 ]
 

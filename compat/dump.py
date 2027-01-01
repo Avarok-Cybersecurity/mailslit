@@ -15,6 +15,10 @@ import pathlib
 import sys
 import warnings
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import fields
+
 MESSAGE = (
     "classType", "subject", "sender", "to", "cc", "bcc", "date", "receivedTime", "parsedDate",
     "messageId", "inReplyTo", "isRead", "isSent", "importance", "importanceString", "sensitivity",
@@ -78,13 +82,18 @@ def properties(item):
     return found
 
 
+def part(item, names):
+    return {**read(item, names), "fields": fields.values(item, plain)}
+
+
 def message(item):
     found = read(item, MESSAGE)
     found["properties"] = properties(item)
+    found["fields"] = fields.values(item, plain)
     try:
         found["streams"] = sorted(path.upper() for path in item.slistDir())
-        found["recipients"] = [read(one, RECIPIENT) for one in getattr(item, "recipients", ())]
-        found["attachments"] = [read(one, ATTACHMENT) for one in item.attachments]
+        found["recipients"] = [part(one, RECIPIENT) for one in getattr(item, "recipients", ())]
+        found["attachments"] = [part(one, ATTACHMENT) for one in item.attachments]
     except Exception as error:
         found["parts"] = {"error": type(error).__name__}
     return found

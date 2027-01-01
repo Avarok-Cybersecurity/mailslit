@@ -1,50 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 438" width="900" height="438" role="img" aria-label="Time for one mail">
-<rect width="900" height="438" fill="#15131d"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 542" width="900" height="542" role="img" aria-label="Time for one mail">
+<rect width="900" height="542" fill="#15131d"/>
 <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <text x="20" y="30" font-size="18" font-weight="600" fill="#f1eefb">Time for one mail</text>
 <text x="20" y="52" font-size="13" fill="#b9b2cf">The median of each group in milliseconds, lower is better. Every line is ten times the one before.</text>
-<line x1="250.0" y1="70" x2="250.0" y2="394" stroke="#2e2a3b"/>
-<text x="250.0" y="408" font-size="11" text-anchor="middle" fill="#b9b2cf">0.1 ms</text>
-<line x1="390.0" y1="70" x2="390.0" y2="394" stroke="#2e2a3b"/>
-<text x="390.0" y="408" font-size="11" text-anchor="middle" fill="#b9b2cf">1 ms</text>
-<line x1="530.0" y1="70" x2="530.0" y2="394" stroke="#2e2a3b"/>
-<text x="530.0" y="408" font-size="11" text-anchor="middle" fill="#b9b2cf">10 ms</text>
-<line x1="670.0" y1="70" x2="670.0" y2="394" stroke="#2e2a3b"/>
-<text x="670.0" y="408" font-size="11" text-anchor="middle" fill="#b9b2cf">100 ms</text>
-<line x1="810.0" y1="70" x2="810.0" y2="394" stroke="#2e2a3b"/>
-<text x="810.0" y="408" font-size="11" text-anchor="middle" fill="#b9b2cf">1000 ms</text>
+<line x1="250.0" y1="70" x2="250.0" y2="498" stroke="#2e2a3b"/>
+<text x="250.0" y="512" font-size="11" text-anchor="middle" fill="#b9b2cf">0.1 ms</text>
+<line x1="390.0" y1="70" x2="390.0" y2="498" stroke="#2e2a3b"/>
+<text x="390.0" y="512" font-size="11" text-anchor="middle" fill="#b9b2cf">1 ms</text>
+<line x1="530.0" y1="70" x2="530.0" y2="498" stroke="#2e2a3b"/>
+<text x="530.0" y="512" font-size="11" text-anchor="middle" fill="#b9b2cf">10 ms</text>
+<line x1="670.0" y1="70" x2="670.0" y2="498" stroke="#2e2a3b"/>
+<text x="670.0" y="512" font-size="11" text-anchor="middle" fill="#b9b2cf">100 ms</text>
+<line x1="810.0" y1="70" x2="810.0" y2="498" stroke="#2e2a3b"/>
+<text x="810.0" y="512" font-size="11" text-anchor="middle" fill="#b9b2cf">1000 ms</text>
 <text x="240" y="96" font-size="13" text-anchor="end" fill="#f1eefb">mails with HTML in RTF</text>
-<rect x="250" y="76" width="59.7" height="15" rx="2" fill="#ff9ec4"/>
-<text x="315.7" y="88" font-size="11" fill="#b9b2cf">0.27 ms</text>
-<rect x="250" y="94" width="467.6" height="15" rx="2" fill="#6b6680"/>
-<text x="723.6" y="106" font-size="11" fill="#b9b2cf">219 ms</text>
+<rect x="250" y="76" width="63.3" height="15" rx="2" fill="#ff9ec4"/>
+<text x="319.3" y="88" font-size="11" fill="#b9b2cf">0.28 ms</text>
+<rect x="250" y="94" width="469.8" height="15" rx="2" fill="#6b6680"/>
+<text x="725.8" y="106" font-size="11" fill="#b9b2cf">227 ms</text>
 <text x="240" y="148" font-size="13" text-anchor="end" fill="#f1eefb">mails with stored HTML</text>
-<rect x="250" y="128" width="30.1" height="15" rx="2" fill="#ff9ec4"/>
-<text x="286.1" y="140" font-size="11" fill="#b9b2cf">0.16 ms</text>
-<rect x="250" y="146" width="219.3" height="15" rx="2" fill="#6b6680"/>
-<text x="475.3" y="158" font-size="11" fill="#b9b2cf">3.68 ms</text>
+<rect x="250" y="128" width="37.4" height="15" rx="2" fill="#ff9ec4"/>
+<text x="293.4" y="140" font-size="11" fill="#b9b2cf">0.18 ms</text>
+<rect x="250" y="146" width="220.0" height="15" rx="2" fill="#6b6680"/>
+<text x="476.0" y="158" font-size="11" fill="#b9b2cf">3.73 ms</text>
 <text x="240" y="200" font-size="13" text-anchor="end" fill="#f1eefb">mails with RTF or text only</text>
-<rect x="250" y="180" width="13.5" height="15" rx="2" fill="#ff9ec4"/>
-<text x="269.5" y="192" font-size="11" fill="#b9b2cf">0.12 ms</text>
-<rect x="250" y="198" width="358.4" height="15" rx="2" fill="#6b6680"/>
-<text x="614.4" y="210" font-size="11" fill="#b9b2cf">36.3 ms</text>
+<rect x="250" y="180" width="21.4" height="15" rx="2" fill="#ff9ec4"/>
+<text x="277.4" y="192" font-size="11" fill="#b9b2cf">0.14 ms</text>
+<rect x="250" y="198" width="359.5" height="15" rx="2" fill="#6b6680"/>
+<text x="615.5" y="210" font-size="11" fill="#b9b2cf">36.9 ms</text>
 <text x="240" y="252" font-size="13" text-anchor="end" fill="#f1eefb">signed mails</text>
-<rect x="250" y="232" width="184.0" height="15" rx="2" fill="#ff9ec4"/>
-<text x="440.0" y="244" font-size="11" fill="#b9b2cf">2.06 ms</text>
-<rect x="250" y="250" width="314.3" height="15" rx="2" fill="#6b6680"/>
-<text x="570.3" y="262" font-size="11" fill="#b9b2cf">17.6 ms</text>
-<text x="240" y="304" font-size="13" text-anchor="end" fill="#f1eefb">one mail, Python started for it</text>
-<rect x="250" y="284" width="353.9" height="15" rx="2" fill="#ff9ec4"/>
-<text x="609.9" y="296" font-size="11" fill="#b9b2cf">33.7 ms</text>
-<rect x="250" y="302" width="518.4" height="15" rx="2" fill="#6b6680"/>
-<text x="774.4" y="314" font-size="11" fill="#b9b2cf">505 ms</text>
-<text x="240" y="356" font-size="13" text-anchor="end" fill="#f1eefb">importing the package</text>
-<rect x="250" y="336" width="248.8" height="15" rx="2" fill="#ff9ec4"/>
-<text x="504.8" y="348" font-size="11" fill="#b9b2cf">5.99 ms</text>
-<rect x="250" y="354" width="446.0" height="15" rx="2" fill="#6b6680"/>
-<text x="702.0" y="366" font-size="11" fill="#b9b2cf">153 ms</text>
-<rect x="20" y="422" width="10" height="10" rx="2" fill="#ff9ec4"/>
-<text x="34" y="431" font-size="11" fill="#f1eefb">mailslit 0.1.0</text>
-<rect x="180" y="422" width="10" height="10" rx="2" fill="#6b6680"/>
-<text x="194" y="431" font-size="11" fill="#f1eefb">extract-msg 0.60.2</text>
+<rect x="250" y="232" width="132.6" height="15" rx="2" fill="#ff9ec4"/>
+<text x="388.6" y="244" font-size="11" fill="#b9b2cf">0.89 ms</text>
+<rect x="250" y="250" width="314.9" height="15" rx="2" fill="#6b6680"/>
+<text x="570.9" y="262" font-size="11" fill="#b9b2cf">17.7 ms</text>
+<text x="240" y="304" font-size="13" text-anchor="end" fill="#f1eefb">saving as HTML, with attachments</text>
+<rect x="250" y="284" width="128.6" height="15" rx="2" fill="#ff9ec4"/>
+<text x="384.6" y="296" font-size="11" fill="#b9b2cf">0.83 ms</text>
+<rect x="250" y="302" width="401.8" height="15" rx="2" fill="#6b6680"/>
+<text x="657.8" y="314" font-size="11" fill="#b9b2cf">74.1 ms</text>
+<text x="240" y="356" font-size="13" text-anchor="end" fill="#f1eefb">saving as PDF</text>
+<rect x="250" y="336" width="108.9" height="15" rx="2" fill="#ff9ec4"/>
+<text x="364.9" y="348" font-size="11" fill="#b9b2cf">0.60 ms</text>
+<rect x="250" y="354" width="496.2" height="15" rx="2" fill="#6b6680"/>
+<text x="752.2" y="366" font-size="11" fill="#b9b2cf">350 ms</text>
+<text x="240" y="408" font-size="13" text-anchor="end" fill="#f1eefb">one mail, Python started for it</text>
+<rect x="250" y="388" width="387.6" height="15" rx="2" fill="#ff9ec4"/>
+<text x="643.6" y="400" font-size="11" fill="#b9b2cf">58.7 ms</text>
+<rect x="250" y="406" width="517.3" height="15" rx="2" fill="#6b6680"/>
+<text x="773.3" y="418" font-size="11" fill="#b9b2cf">495 ms</text>
+<text x="240" y="460" font-size="13" text-anchor="end" fill="#f1eefb">importing the package</text>
+<rect x="250" y="440" width="327.7" height="15" rx="2" fill="#ff9ec4"/>
+<text x="583.7" y="452" font-size="11" fill="#b9b2cf">21.9 ms</text>
+<rect x="250" y="458" width="446.5" height="15" rx="2" fill="#6b6680"/>
+<text x="702.5" y="470" font-size="11" fill="#b9b2cf">155 ms</text>
+<rect x="20" y="526" width="10" height="10" rx="2" fill="#ff9ec4"/>
+<text x="34" y="535" font-size="11" fill="#f1eefb">mailslit 0.2.0</text>
+<rect x="180" y="526" width="10" height="10" rx="2" fill="#6b6680"/>
+<text x="194" y="535" font-size="11" fill="#f1eefb">extract-msg 0.60.2</text>
 </g></svg>

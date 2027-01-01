@@ -1,13 +1,16 @@
 # 2. Architecture
 
 ```text
-python/mailslit        the API: classes, options, dates, MIME parts of signed mails
-crates/mailslit-py     Python objects at the edges of the crate; no decisions
+python/mailslit        the API: classes, options, dates, saving, the command line
+crates/mailslit-py     Python objects at the edges of the crates; no decisions
+crates/mail-layout     mail to pages: HTML, CSS, lines, tables, page breaks
+crates/pdf-pages       the PDF file: fonts, pictures, text, links
 crates/mailslit        everything about the formats
   cfb/                 header, sector tables, directory, streams
   msg/                 properties and their types, named properties, people, headers, messages
   rtf/                 compressed RTF, the lexer, fonts, HTML or text out of RTF
   codepage/            text in the code pages of Windows
+  mime/                the mail inside a signed message
 ```
 
 **Opening** reads the header, the sector tables and the directory. A stream is read when it is
@@ -22,8 +25,14 @@ without copying. The reader keeps one small record per open group: whether text 
 font, how many characters to skip after `\u`. Text goes to the output with the code page of its font,
 and bytes of one character may arrive in several pieces.
 
+**PDF** goes through a seam. `mail_layout::Engine` is a trait: it gets HTML and a width, and gives back a strip, an endless
+page with texts, pictures and rectangles at their places. `FlowEngine` is the one that is here; a better one can take its place
+without a change elsewhere. What cuts the strip into pages and what writes the file knows nothing about HTML. `pdf-pages` asks
+its host for fonts through the trait `FontSource`, so neither crate opens a file. Both are not published on crates.io yet: the
+Python package has PDF, the Rust crate does not.
+
 **Python** holds the shared open file and asks for streams by the number of their storage. Values are
-computed once, at first use. `mailslit` imports `email` only when headers or a signed mail need it.
+computed once, at first use. `mailslit` imports `email` only when headers need it.
 
 ## Limits
 

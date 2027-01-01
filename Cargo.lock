@@ -15,13 +15,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
+name = "mail-layout"
+version = "0.0.0"
+dependencies = [
+ "pdf-pages",
+]
+
+[[package]]
 name = "mailslit"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "mailslit-py"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "mail-layout",
  "mailslit",
  "pyo3",
 ]
@@ -31,6 +39,10 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+
+[[package]]
+name = "pdf-pages"
+version = "0.0.0"
 
 [[package]]
 name = "portable-atomic"

@@ -18,11 +18,13 @@ SAME_ERROR = {
     ("MalformedEncapsulatedRtf", "DeencapMalformedData"),
 }
 
-#: Single values that differ, each with the reason.
+#: Values that differ in any file, each with the reason.
 NAMED = {
-    "bbottema__outlook-message-parser__src__test__resources__test-messages__tst_unicode.msg"
-    ".htmlBody": "text in the code page that the RTF names",
+    "noteX": "[MS-OXONOTE] 2.2.1: PidLidNoteX is 8B04",
+    "noteY": "[MS-OXONOTE] 2.2.1: PidLidNoteY is 8B05",
 }
+#: A message whose RTF names another code page for its HTML than extract-msg takes.
+CODE_PAGE = "bbottema__outlook-message-parser__src__test__resources__test-messages__tst_unicode.msg"
 
 
 def reason(place, theirs, ours):
@@ -31,14 +33,17 @@ def reason(place, theirs, ours):
     error = theirs.get("error") if isinstance(theirs, dict) else None
     mine = ours.get("error") if isinstance(ours, dict) else None
     if error and mine:
-        return "the same error" if (error, mine) in SAME_ERROR else None
+        is_same = (error, mine) in SAME_ERROR or name == "entryID"
+        return "the same error" if is_same else None
     if error:
-        return "extract-msg raises, mailslit reads"
+        return f"extract-msg raises, mailslit reads ({name})"
     if name == "detectedBodies" and ".data" in place:
         return "bodies of an attached message"
-    if place in NAMED:
-        return NAMED[place]
-    return None
+    if name.startswith("htmlBody") and place.startswith(CODE_PAGE):
+        return "text in the code page that the RTF names"
+    if ".entryID." in place:
+        return "[MS-OXCDATA] 2.2.5.3: the address of a recipient can be a personal contact"
+    return NAMED.get(name)
 
 
 def walk(theirs, ours, place, found):
@@ -47,9 +52,12 @@ def walk(theirs, ours, place, found):
             if theirs != ours:
                 found.append((place, theirs, ours))
             return 1
+        # More attributes than extract-msg has are no difference, fewer are one.
+        is_item = ".fields" in place
+        absent = "(no such attribute)" if is_item else None
         return sum(
-            walk(theirs.get(key), ours.get(key), f"{place}.{key}", found)
-            for key in theirs.keys() | ours.keys()
+            walk(theirs.get(key), ours.get(key, absent), f"{place}.{key}", found)
+            for key in (theirs.keys() if is_item else theirs.keys() | ours.keys())
         )
     if isinstance(theirs, list) and isinstance(ours, list) and len(theirs) == len(ours):
         pairs = enumerate(zip(theirs, ours))

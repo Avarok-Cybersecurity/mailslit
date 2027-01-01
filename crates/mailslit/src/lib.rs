@@ -11,6 +11,7 @@ pub mod cfb;
 mod codepage;
 mod error;
 mod limits;
+pub mod mime;
 pub mod msg;
 pub mod rtf;
 

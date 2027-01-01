@@ -11,6 +11,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "=0.4.13"
 mailslit = { path = "../crates/mailslit" }
+mail-layout = { path = "../crates/mail-layout" }
+pdf-pages = { path = "../crates/pdf-pages" }
 
 # Not a member of the parent workspace.
 [workspace]
@@ -26,6 +28,34 @@ bench = false
 [[bin]]
 name = "rtf"
 path = "fuzz_targets/rtf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pdf"
+path = "fuzz_targets/pdf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "html"
+path = "fuzz_targets/html.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mime"
+path = "fuzz_targets/mime.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "container"
+path = "fuzz_targets/container.rs"
 test = false
 doc = false
 bench = false

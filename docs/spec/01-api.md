@@ -5,7 +5,7 @@ Cases: `cases/msg-classes-props.json`.
 
 Out of scope here, existing in the target: saving (`save`, `saveAttachments`, `saveRaw`, `getSave*Body`, `getJson`,
 `asEmailMessage`, `dump`, the `*InjectableHeader` members), writing (`OleWriter`, `export`, `exportBytes`, writable
-properties), custom OLE attachment handlers, the command line, and the specific fields of Task, TaskRequest,
+properties), custom OLE attachment handlers (11), the command line, and the specific fields of Task, TaskRequest,
 Appointment, Meeting, Contact, Journal and StickyNote (they also have everything listed for messages below).
 
 ## 1. `openMsg(path, **kwargs) -> MSGFile`

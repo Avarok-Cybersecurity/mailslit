@@ -1,0 +1,13 @@
+[package]
+name = "pdf-pages"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+description = "Writes PDF files: text that can be searched, pictures, lines and links. No unsafe, no_std, no dependencies, runs in WebAssembly."
+
+[lints]
+workspace = true

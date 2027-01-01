@@ -21,6 +21,8 @@ class Shared:
 
     def __init__(self, reader) -> None:
         self._reader = reader
+        #: The name of the file, as far as it is known.
+        self.filename: str | None = None
 
     @property
     def reader(self):

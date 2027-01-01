@@ -15,7 +15,7 @@ permissions:
 jobs:
   measure:
     name: measure
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Later ones have no package for wkhtmltopdf.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      # extract-msg starts this program for PDF files.
+      - run: sudo apt-get update -q && sudo apt-get install -qy wkhtmltopdf fonts-dejavu fonts-liberation
       - run: |
           for name in theirs ours oxmsg; do python -m venv "$RUNNER_TEMP/$name"; done
           "$RUNNER_TEMP/theirs/bin/pip" install extract-msg==0.60.2 RTFDE==0.1.2.2
@@ -36,6 +38,7 @@ jobs:
           until awk '{exit $1 > 0.5}' /proc/loadavg; do sleep 5; done
       - run: |
           cd "$RUNNER_TEMP"
+          export QT_QPA_PLATFORM=offscreen
           python "$GITHUB_WORKSPACE/bench/drive.py" --mails mails \
             --theirs theirs/bin/python --ours ours/bin/python --oxmsg oxmsg/bin/python
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -47,12 +47,12 @@ def run(python, *arguments):
     return json.loads(done.stdout)
 
 
-def rounds(pythons, mode, mails, names):
-    """Every package PROCESSES times, taking turns."""
+def rounds(pythons, mode, mails, names, processes=PROCESSES, repeat=REPEAT):
+    """Every package several times, taking turns."""
     found = {name: [] for name in pythons}
-    for _ in range(PROCESSES):
+    for _ in range(processes):
         for name, python in pythons.items():
-            found[name].append(run(python, name, mode, mails, names, REPEAT))
+            found[name].append(run(python, name, mode, mails, names, repeat))
     return found
 
 
@@ -130,6 +130,26 @@ def main():
     basic = {name: medians(p) for name, p in rounds(trio, "basic", mails, names).items()}
     shared = sorted(set.intersection(*(set(times) for times in basic.values())))
     lines += [summary("text only", p, [basic[p][name] for name in shared]) for p in trio]
+
+    writing = {
+        "saving": rounds(pair, "save", mails, names),
+        # A program is started for every mail on one side: one process is enough to see it.
+        "PDF": rounds(pair, "pdf", mails, names, 1, 1),
+    }
+    check_equal(writing["saving"]["extract_msg"][0], writing["saving"]["mailslit"][0])
+    for group, found in writing.items():
+        times = {package: medians(processes) for package, processes in found.items()}
+        members = sorted(set.intersection(*map(set, times.values())))
+        lines += [summary(group, package, [times[package][n] for n in members]) for package in pair]
+        lines += [
+            {
+                "kind": group,
+                "mail": name,
+                "theirs_ms": round(times["extract_msg"][name], 4),
+                "ours_ms": round(times["mailslit"][name], 4),
+            }
+            for name in members
+        ]
 
     wrapped = groups["HTML in RTF"]
     typical = sorted(wrapped, key=lambda name: time_of["extract_msg"][name])[len(wrapped) // 2]

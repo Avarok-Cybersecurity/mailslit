@@ -42,13 +42,15 @@ for (const theme of ['light', 'dark']) {
 
 const rows = groups.map(({ id, label }) => {
   const [a, b] = [find(id, ours.id), find(id, theirs.id)];
-  const ratios = mails.filter((m) => id === 'all' || m.group === id).map((m) => m.theirs_ms / m.ours_ms);
+  // Saving and PDF files are measured apart from reading, and have their own lines.
+  const apart = lines.filter((m) => m.kind === id);
+  const ratios = (apart.length > 0 ? apart : mails.filter((m) => id === 'all' || m.group === id)).map((m) => m.theirs_ms / m.ours_ms);
   const least = ratios.length > 0 ? `${digits(Math.min(...ratios))}×` : '';
   return `| ${label} | ${a.mails} | ${ms(a.total_ms)} | ${ms(b.total_ms)} | ${times(a.total_ms, b.total_ms)} | ${ms(a.median_ms)} | ${ms(b.median_ms)} | ${least} |`;
 });
 const basic = [ours.id, theirs.id, 'oxmsg'].map((id) => find('text only', id));
 const section = `
-Machine: ${machine.cpu}, ${machine.cores} logical cores, ${machine.os}, Python ${machine.python}. Of ${machine.mails} mails, extract-msg reads ${machine.mails - machine.refused.extract_msg} and mailslit ${machine.mails - machine.refused.mailslit}; the other ${machine.refused.mailslit} are damaged on purpose or hold no message. The table has the mails that both read. Each time is the median of ${machine.processes} processes. Raw data: [\`${input}\`](${input}).
+Machine: ${machine.cpu}, ${machine.cores} logical cores, ${machine.os}, Python ${machine.python}. Of ${machine.mails} mails, extract-msg reads ${machine.mails - machine.refused.extract_msg} and mailslit ${machine.mails - machine.refused.mailslit}; the other ${machine.refused.mailslit} are damaged on purpose or hold no message. Every row has the mails that both can do. Each time is the median of ${machine.processes} processes; PDF files are made in one, because extract-msg starts wkhtmltopdf for each. Raw data: [\`${input}\`](${input}).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/bench-dark.svg">

@@ -4,14 +4,14 @@ build-backend = "maturin"
 
 [project]
 name = "mailslit"
-version = "0.1.0"
-description = "Reads Outlook .msg files: the reading API of extract-msg on a core written in Rust, with no Python dependencies"
+version = "0.2.0"
+description = "Reads Outlook .msg files and saves them as PDF, HTML or text, with the API of extract-msg. A core in Rust, no Python dependencies"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 authors = [{ name = "Thomas Braun" }]
-keywords = ["outlook", "msg", "email", "extract-msg", "rtf", "attachments", "parser", "rust"]
+keywords = ["outlook", "msg", "email", "extract-msg", "rtf", "attachments", "pdf", "parser", "rust"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -30,6 +30,9 @@ classifiers = [
     "Topic :: Office/Business",
     "Typing :: Typed",
 ]
+
+[project.scripts]
+mailslit = "mailslit.__main__:main"
 
 [project.urls]
 Homepage = "https://mailslit.avarok.net"
@@ -55,6 +58,11 @@ extend-exclude = ["docs/spec"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["N"]
+
+[tool.ruff.lint.per-file-ignores]
+# They write long lines of Rust.
+"scripts/gen-letters.py" = ["E501"]
+"scripts/gen-html-names.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["mailslit"]

@@ -53,6 +53,17 @@ impl File {
         Ok(children.iter().map(|&id| (self.0.entry(id).name.as_str(), id.number())).collect())
     }
 
+    /// Class, state bits, and the times when it was made and changed, of a storage.
+    fn about<'py>(
+        &self,
+        py: Python<'py>,
+        entry: u32,
+    ) -> PyResult<(Bound<'py, PyBytes>, u32, u64, u64)> {
+        let entry = self.0.entry(self.id(entry)?);
+        let class_id = PyBytes::new(py, &entry.class_id);
+        Ok((class_id, entry.state_bits, entry.created, entry.modified))
+    }
+
     /// The bytes of a stream.
     fn read<'py>(&self, py: Python<'py>, entry: u32) -> PyResult<Bound<'py, PyBytes>> {
         let bytes = self.0.stream(self.id(entry)?).map_err(|e| raise(py, e))?;

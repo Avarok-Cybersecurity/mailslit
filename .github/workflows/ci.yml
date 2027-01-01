@@ -77,11 +77,12 @@ jobs:
           mkdir "$RUNNER_TEMP/library"
           cp -rL crates/mailslit/src crates/mailslit/data crates/mailslit/README.md "$RUNNER_TEMP/library/"
           cd "$RUNNER_TEMP/library"
-          printf '[package]\nname = "mailslit"\nversion = "0.1.0"\nedition = "2021"\nrust-version = "1.82"\n[features]\ncjk = []\n' > Cargo.toml
+          printf '[package]\nname = "mailslit"\nversion = "0.2.0"\nedition = "2021"\nrust-version = "1.82"\n[features]\ncjk = []\n' > Cargo.toml
           cargo +1.82.0 build
           cargo +1.82.0 build --features cjk
       - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit --no-default-features
-      - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit
+      - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit -p mail-layout
+      - run: cargo build --locked --target wasm32-unknown-unknown -p mail-layout
       - run: node scripts/wasm/check.mjs
 
   python:
@@ -109,6 +110,67 @@ jobs:
           theirs/bin/python -I "$GITHUB_WORKSPACE/compat/dump.py" extract_msg mails theirs.jsonl
           ours/bin/python -I "$GITHUB_WORKSPACE/compat/dump.py" mailslit mails ours.jsonl
           python "$GITHUB_WORKSPACE/compat/compare.py" theirs.jsonl ours.jsonl
+      # Every file that both packages write for these mails, in eleven ways.
+      - run: |
+          cd "$RUNNER_TEMP"
+          theirs/bin/python -I "$GITHUB_WORKSPACE/compat/saved.py" extract_msg mails theirs.jsonl
+          ours/bin/python -I "$GITHUB_WORKSPACE/compat/saved.py" mailslit mails ours.jsonl
+          python "$GITHUB_WORKSPACE/compat/compare_saved.py" theirs.jsonl ours.jsonl
+
+  # The PDF writer, seen by programs that have nothing to do with it. None of them is shipped.
+  pdf:
+    name: PDF files in independent readers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -qy qpdf poppler-utils mupdf-tools fonts-dejavu fonts-liberation fonts-noto-cjk fonts-noto-color-emoji
+      - run: pip install pypdf==7.4.2 pypdfium2==5.16.1 pillow==13.0.0 fonttools==4.69.1
+      - run: python scripts/gen-letters.py --check
+      - run: python scripts/gen-html-names.py --check
+      - run: |
+          sampler() { cargo run -q --release --locked -p pdf-pages --example sampler -- "$@"; }
+          sampler none.pdf > lines.txt
+          fonts=(/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf)
+          sampler fonts.pdf "${fonts[@]}" > /dev/null
+          python compat/pdf_styles.py none.pdf
+          python compat/pdf_readers.py --text lines.txt none.pdf
+          python compat/pdf_readers.py --text lines.txt fonts.pdf
+          python compat/pdf_widths.py /usr/share/fonts/truetype/liberation fonts.pdf
+
+  # The pages of both packages next to each other: what wkhtmltopdf draws for extract-msg, and ours.
+  pages:
+    name: PDF pages next to those of wkhtmltopdf
+    runs-on: ubuntu-24.04 # Later ones have no package for wkhtmltopdf.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -qy wkhtmltopdf fonts-dejavu fonts-liberation fonts-noto-cjk
+      - run: |
+          python -m venv "$RUNNER_TEMP/theirs"
+          python -m venv "$RUNNER_TEMP/ours"
+          "$RUNNER_TEMP/theirs/bin/pip" install extract-msg==0.60.2 RTFDE==0.1.2.2
+          "$RUNNER_TEMP/ours/bin/pip" install .
+          pip install pypdfium2==5.16.1 pillow==13.0.0
+      - run: python compat/fetch.py "$RUNNER_TEMP/mails"
+      - run: |
+          cd "$RUNNER_TEMP"
+          QT_QPA_PLATFORM=offscreen theirs/bin/python -I "$GITHUB_WORKSPACE/compat/pages.py" extract_msg mails theirs-pdf
+          ours/bin/python -I "$GITHUB_WORKSPACE/compat/pages.py" mailslit mails ours-pdf
+          python "$GITHUB_WORKSPACE/compat/compare_pages.py" theirs-pdf ours-pdf pictures
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pages
+          path: ${{ runner.temp }}/pictures
+          retention-days: 14
 
   fuzz:
     name: fuzz ${{ matrix.target }}
@@ -116,7 +178,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [message, rtf]
+        target: [message, rtf, pdf, html, mime, container]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable

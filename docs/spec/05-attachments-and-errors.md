@@ -10,8 +10,8 @@ index. Hidden attachments are included. Let M be `3705` (PidTagAttachMethod), 0 
 | Content | Class | `type` (`AttachmentType`) | `data` |
 |---|---|---|---|
 | stream `37010102`, any M | `Attachment` | DATA (0) | `bytes`, `b''` if empty |
-| storage `3701000D`, M = 5 or absent | `EmbeddedMsgAttachment` | MSG (1) | the message object |
-| storage `3701000D`, other M | custom OLE object (`CustomAttachment`, CUSTOM = 7), if known | | not covered |
+| storage `3701000D`, M = 5, or absent and the storage is a message (11 section 1) | `EmbeddedMsgAttachment` | MSG (1) | the message object |
+| storage `3701000D`, other M | custom OLE object (`CustomAttachment`, CUSTOM = 7), if known | CUSTOM (7) | part 11 |
 | neither, M = 7 | `WebAttachment` | WEB (2) | raises `NotImplementedError('Cannot get the data of a web attachment.')` |
 | in a signed message | `SignedAttachment` | SIGNED (3) or SIGNED_EMBEDDED (6) | `bytes` or message |
 | tolerated failures (section 5) | `BrokenAttachment`, `UnsupportedAttachment` | BROKEN (4), UNSUPPORTED (5) | None |
