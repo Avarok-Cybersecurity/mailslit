@@ -1,6 +1,28 @@
 {
+  "dependencies": {
+    "measured_at": "2027-01-01",
+    "other_targets": [],
+    "ours": {
+      "compiled_in": 4,
+      "installed": 0,
+      "name": "mailslit",
+      "registry": "pypi",
+      "total": 4,
+      "version": "0.1.0"
+    },
+    "platform": "x86_64-unknown-linux-gnu",
+    "summary": "dependencies: 4, extract-msg at least 21",
+    "target": {
+      "compiled_in": null,
+      "installed": 21,
+      "name": "extract-msg",
+      "registry": "pypi",
+      "total": 21,
+      "version": "0.60.2"
+    }
+  },
   "generated": "Generated from city.yaml in https://github.com/Avarok-Cybersecurity/avarok-map. Do not edit; open a pull request there.",
-  "generated_from": "82656f246537fc2d8ddc41b9347e2a60e900d3f7",
+  "generated_from": "653f87a977d2caaa949ecaa6f3807134fa0d8422",
   "identity": {
     "category": {
       "id": "copyleft",
@@ -41,7 +63,7 @@
       "tagline": "terminal colours"
     },
     {
-      "headline": "Pure-Rust HEIC decoding, 4.28× faster than the heic crate",
+      "headline": "Pure-Rust HEIC, in the browser 2.4× faster than libheif-js on a 2048×1536 image",
       "id": "heic-rs",
       "name": "heic-rs",
       "site": "https://heic-rs.avarok.net",
@@ -116,6 +138,13 @@
       "name": "flintstack",
       "site": "https://flintstack.avarok.net",
       "tagline": "flame graphs"
+    },
+    {
+      "headline": "15.65× faster than hifitime 4.3.3 from the epoch of a satellite navigation record to its GPS week",
+      "id": "leaptick",
+      "name": "leaptick",
+      "site": "https://leaptick.avarok.net",
+      "tagline": "time scales and epochs"
     },
     {
       "headline": "LLM inference engine in pure Rust and CUDA, with an OpenAI-compatible server",
@@ -205,14 +234,14 @@
   "packages": [
     {
       "name": "mailslit",
-      "registry": "pypi",
-      "url": "https://pypi.org/project/mailslit/",
+      "registry": "crates.io",
+      "url": "https://crates.io/crates/mailslit",
       "version": "0.1.0"
     },
     {
       "name": "mailslit",
-      "registry": "crates.io",
-      "url": "https://crates.io/crates/mailslit",
+      "registry": "pypi",
+      "url": "https://pypi.org/project/mailslit/",
       "version": "0.1.0"
     }
   ],
@@ -220,25 +249,30 @@
     {
       "benchmark": {
         "headline": "279× faster on 153 public mails, and 1.44× on the one that gains least",
-        "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/9a0e89a6e6c2b8563bd1c4b3adbbacb6f68a19fb/README.md"
+        "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/2883985306fc7507a0173f0765adcee13cbf31aa/README.md"
       },
       "license": "GPL-3.0",
       "name": "extract-msg",
       "reasons_obsoleted": [
         {
           "kind": "license",
-          "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/9a0e89a6e6c2b8563bd1c4b3adbbacb6f68a19fb/README.md",
+          "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/2883985306fc7507a0173f0765adcee13cbf31aa/README.md",
           "text": "MIT OR Apache-2.0; extract-msg is GPL-3.0"
         },
         {
           "kind": "speed",
-          "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/9a0e89a6e6c2b8563bd1c4b3adbbacb6f68a19fb/README.md",
+          "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/2883985306fc7507a0173f0765adcee13cbf31aa/README.md",
           "text": "279× faster than extract-msg 0.60.2 on 153 public mails (129 ms against 35.9 s)"
         },
         {
           "kind": "api-compat",
-          "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/9a0e89a6e6c2b8563bd1c4b3adbbacb6f68a19fb/README.md",
+          "source": "https://github.com/Avarok-Cybersecurity/mailslit/blob/2883985306fc7507a0173f0765adcee13cbf31aa/README.md",
           "text": "For programs that read: import mailslit as extract_msg gives the same names and values. It does not save"
+        },
+        {
+          "kind": "supply-chain",
+          "source": "https://github.com/Avarok-Cybersecurity/avarok-map/blob/main/data/dependencies.json",
+          "text": "4 dependencies on all levels; extract-msg 0.60.2 has at least 21"
         }
       ],
       "reference_version": "0.60.2",
