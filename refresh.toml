@@ -30,7 +30,7 @@ migration = [
 [[stats]]
 label = "faster than extract-msg 0.60.2"
 sub = "{ours} vs {theirs} ms · every public test mail that both read"
-from = { file = "RESULTS", key = "package", where = { group = "all" }, metric = "total_ms", ours = "mailslit", theirs = "extract_msg", better = "lower" }
+from = { file = "bench/results/2027-01-01-amd-epyc-7763-64-core-processor.jsonl", key = "package", where = { group = "all" }, metric = "total_ms", ours = "mailslit", theirs = "extract_msg", better = "lower" }
 
 [[stats]]
 label = "values compared"
@@ -43,7 +43,7 @@ sub = "4 Rust crates are compiled in; extract-msg 0.60.2 has 21"
 value = "0"
 
 [bench]
-file = "RESULTS"
+file = "bench/results/2027-01-01-amd-epyc-7763-64-core-processor.jsonl"
 key = "package"
 where = { group = "HTML in RTF" }
 metric = "median_ms"

@@ -1,6 +1,6 @@
 {
   "name": "mailslit",
-  "input": null,
+  "input": "bench/results/2027-01-01-amd-epyc-7763-64-core-processor.jsonl",
   "ours": { "id": "mailslit", "label": "mailslit 0.1.0" },
   "theirs": { "id": "extract_msg", "label": "extract-msg 0.60.2" },
   "headline": "all",
