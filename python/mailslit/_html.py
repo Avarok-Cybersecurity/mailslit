@@ -74,3 +74,16 @@ def picture_address(attachment):
 
 def _escaped(text):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def prepared(html, attachments):
+    """HTML in one form, with the pictures of the message. Few programs need it: loaded late."""
+    from . import _html_writer
+
+    return _html_writer.prepared(html, attachments)
+
+
+def with_charset(html, charset):
+    from . import _html_writer
+
+    return _html_writer.with_charset(html, charset)

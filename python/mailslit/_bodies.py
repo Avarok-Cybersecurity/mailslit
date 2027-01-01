@@ -126,9 +126,7 @@ class Saveable(MSGFile):
         """The HTML in one form, with the pictures of the message inside of it."""
         if not self.htmlBody:
             return self.htmlBody
-        from . import _html_writer
-
-        return _html_writer.prepared(self.htmlBody, self.attachments)
+        return _html.prepared(self.htmlBody, self.attachments)
 
     def injectHtmlHeader(self, prepared: bool = False) -> bytes:
         if not self.htmlBody:
@@ -163,9 +161,7 @@ class Saveable(MSGFile):
             html = self.injectHtmlHeader(preparedHtml)
         if not (preparedHtml and charset):
             return html
-        from . import _html_writer
-
-        return _html_writer.with_charset(html, charset)
+        return _html.with_charset(html, charset)
 
     def getSaveRtfBody(self, **_: Any) -> bytes:
         """The content of ``message.rtf``."""
