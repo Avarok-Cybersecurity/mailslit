@@ -154,6 +154,8 @@ def run(package, case):
             options = dict(case.get("options", {}))
             if "errorBehavior" in options:
                 options["errorBehavior"] = package.enums.ErrorBehavior(options["errorBehavior"])
+            if "insecureFeatures" in options:
+                options["insecureFeatures"] = package.enums.InsecureFeatures(options["insecureFeatures"])
             if source:
                 message = package.openMsg(source, **options)
             else:

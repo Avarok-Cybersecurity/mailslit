@@ -15,6 +15,9 @@ No text of them is reproduced here.
 | [MS-OXPROPS] property list | 2025-05-20 | https://learn.microsoft.com/openspecs/exchange_server_protocols/ms-oxprops/ |
 | [MS-OXCMSG] message objects | 2025-05-20 | https://learn.microsoft.com/openspecs/exchange_server_protocols/ms-oxcmsg/ |
 | [MS-CFB] compound file format | 2026-10-26 | https://learn.microsoft.com/openspecs/windows_protocols/ms-cfb/ |
+| [MS-OLEDS] OLE data structures (part 11: 1.3.1, 2.2.2.3, 2.3.3, 2.3.4) | page of 2024-04-23 | https://learn.microsoft.com/openspecs/windows_protocols/ms-oleds/ |
+| [MS-OXOJRNL] journal objects (part 11: journal-associated attachments) | page of 2024-04-16 | https://learn.microsoft.com/openspecs/exchange_server_protocols/ms-oxojrnl/ |
+| [MS-DOC] Word binary format (part 11: 2.9.165) | page read 2027-01-01 | https://learn.microsoft.com/openspecs/office_file_formats/ms-doc/ |
 
 ## Targets, run as black boxes only
 
@@ -43,6 +46,10 @@ arguments and input; the program itself was not installed.
 - Part 08: property names and numbers are from [MS-OXPROPS] (2025-05-20). Each was put into a synthetic file, and the attribute that changed was noted. Attribute and member names come from `dir()` and the enumerations at run time.
 - Part 09: `python -m extract_msg --help` and runs of the program.
 - Part 10: docstrings of `OleWriter` and `export`, and comparison of files before and after. 172 public test messages were exported to check the rules.
+
+- Part 11: `help()` and `inspect.signature` of the attachment, handler and structure classes, and runs on synthetic files. Pillow 13.0.0 (MIT-CMU) was put on the path, in a temporary folder, for the runs with Pillow only.
+  Web searches for the Microsoft pages also listed pages with source of extract-msg and a Wine mailing list; none was opened. The search summary gave one remark about each (that the clipboard format marker is checked; the
+  two picture class ids, with their names in Wine). Nothing in part 11 is based on them: the class ids were tried out before.
 
 ## Not used
 

@@ -139,7 +139,7 @@ Names that are only `.` or `..` or nothing after cleaning (`/`, `   `) exist alr
 `saveAttachments` calls `save` with the options for each attachment that is **not hidden**. With `skipHidden=True` it saves nothing at all (a defect of this version), and without it the hidden ones are left out.
 `customFilename` is used for every one: `c`, `c (2)`.
 
-Custom attachments (`CustomAttachment`) are not described.
+Custom attachments (`CustomAttachment`): part 11.
 
 ## 7. `zip`
 

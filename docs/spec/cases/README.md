@@ -21,7 +21,7 @@ The group is the prefix of `id`; `04-rtf-html.md` names them.
   five random characters are written `?????`;
 - `named` is a list of `[name, guid, getNamedProp(name, guid)]`.
 
-## `save-*`, `format-*`, `items-*`, `write-*`: calls on a message
+## `save-*`, `format-*`, `items-*`, `write-*`, `ole-*`: calls on a message
 
 Run by `tools/runcase.py`, which compares (`runcase.py MODULE FILE...`) or records (`--record`). Each case starts in a new empty directory.
 `recipe` and `options` as above. `file`: the message is written under this name to another directory and opened by its path; otherwise `openMsg` gets bytes.
@@ -50,6 +50,10 @@ with `/` at the end is an empty folder.
 | `items-calendar`, `items-other` | header lines, JSON and text of each class; class-specific rules |
 | `write-export` | `export()` and `exportBytes()` |
 | `write-olewriter` | `OleWriter` |
+| `ole-attachments` | attachments with a storage of another program (11), without Pillow |
+
+`insecureFeatures` in `options` is an integer, like `errorBehavior`. In a recipe an attachment can have `"storage": {"clsid": "...", "streams": {name: value}}`: the storage
+`3701000D` gets this class id (all zeros if left out) and these streams; a value is written as for type 0102, `null` is an empty storage, a name may contain `/`.
 
 ## `cli-*.json`: the command line
 

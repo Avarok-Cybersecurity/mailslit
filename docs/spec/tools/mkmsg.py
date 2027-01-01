@@ -12,6 +12,8 @@ Recipe (every key is optional):
   named        list of {"guid", "id" or "name", "type", "value"}; numbered from 0x8000
   recipients   list of {"props": [...]}
   attachments  list of {"props": [...], "msg": recipe}   (msg = embedded message)
+               or {"props": [...], "storage": {"clsid": "...", "streams": {name: value, ...}}}: 3701000D is a storage
+               of another program; clsid is optional, a name may contain "/", a value is as for 0102, null is an empty storage
   raw          map of extra streams, "storage/stream" -> base64
   omit         list of stream or storage paths to leave out
   nameid       false leaves out the named property storage
@@ -150,7 +152,15 @@ def collect_names(recipe, names):
     return props
 
 
-def add_message(tree, base, recipe, names):
+def add_storage(tree, base, storage, recipe, clsids):
+    tree[base] = None
+    for name, value in storage.get("streams", {}).items():
+        tree[base + "/" + name] = value if value is None else encode("0102", value, recipe)[0]
+    if "clsid" in storage:
+        clsids[base] = storage["clsid"]
+
+
+def add_message(tree, base, recipe, names, clsids):
     people, files = recipe.get("recipients", []), recipe.get("attachments", [])
     header = struct.pack("<8xIIII", len(people), len(files), len(people), len(files))
     add_props(tree, base, collect_names(recipe, names), header + bytes(0 if base else 8), recipe)
@@ -161,7 +171,10 @@ def add_message(tree, base, recipe, names):
         props = collect_names(item, names)
         if "msg" in item:
             props.append(["3701000D", None])
-            add_message(tree, where + "__substg1.0_3701000D/", item["msg"], names)
+            add_message(tree, where + "__substg1.0_3701000D/", item["msg"], names, clsids)
+        if "storage" in item:
+            props.append(["3701000D", None])
+            add_storage(tree, where + "__substg1.0_3701000D", item["storage"], recipe, clsids)
         add_props(tree, where, props, bytes(8), recipe)
     for path, blob in recipe.get("raw", {}).items():
         tree[base + path] = base64.b64decode(blob)
@@ -172,13 +185,13 @@ def add_message(tree, base, recipe, names):
 
 def build(recipe):
     """Return the bytes of a .msg file for a recipe (a dict as described above)."""
-    tree, names = {}, []
-    add_message(tree, "", recipe, names)
+    tree, names, clsids = {}, [], {}
+    add_message(tree, "", recipe, names, clsids)
     if recipe.get("nameid", True):
         add_names(tree, names)
         for path in recipe.get("omit", []):
             tree.pop(path, None)
-    return write_cfb(tree)
+    return write_cfb(tree, clsids)
 
 
 def main(argv):
