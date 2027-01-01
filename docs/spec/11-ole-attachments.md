@@ -103,7 +103,7 @@ Common members of the base class `CustomAttachmentHandler(attachment)`:
 
 | | `OutlookImageDIB` | `OutlookImageMetafile` | `LinkedObjectAttachment` |
 |---|---|---|---|
-| `name` | attachment's `name` + `.bmp` | attachment's `name` + `.wmf` | attachment's `name`, unchanged |
+| `name` | attachment's `name` + `.bmp` | attachment's `name` + `.wmf` | None; `getFilename()` gives the attachment's `name` |
 | `data`, `obj` | the bytes of `CONTENTS` | the same | None, None |
 | `generateRtf()` | section 4 | section 4 | None |
 

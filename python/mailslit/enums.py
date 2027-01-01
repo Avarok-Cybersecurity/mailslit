@@ -36,6 +36,7 @@ from ._enums_ids import (  # noqa: F401
     OORBodyFormat,
     WrappedType,
 )
+from ._enums_ole import DVAspect, ODTCf, ODTPersist1, ODTPersist2  # noqa: F401
 from ._enums_people import (  # noqa: F401
     BCImageAlignment,
     BCImageSource,

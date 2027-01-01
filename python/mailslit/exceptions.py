@@ -17,6 +17,10 @@ class DeencapMalformedData(ExMsgBaseException):
     """RTF, compressed or not, that cannot be read."""
 
 
+class DependencyError(ExMsgBaseException):
+    """Pillow is missing, which only ``generateRtf()`` of a picture needs."""
+
+
 class FeatureNotImplemented(ExMsgBaseException):
     """Something that this package does not do."""
 
@@ -74,10 +78,6 @@ class UnsupportedMSGTypeError(FeatureNotImplemented):
 
 
 class DeencapNotEncapsulated(ExMsgBaseException):
-    """Never raised here."""
-
-
-class DependencyError(ExMsgBaseException):
     """Never raised here."""
 
 

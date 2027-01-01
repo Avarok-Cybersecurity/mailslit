@@ -14,7 +14,7 @@ from conftest import in_berlin
 from differences import ACTIONS, COMMANDS
 
 CASES: dict = {}
-for kind in ("save", "format", "write", "items"):
+for kind in ("save", "format", "write", "items", "ole"):
     CASES.update(load(f"{kind}-*.json"))
 COMMAND_CASES = load("cli-*.json")
 
@@ -44,6 +44,7 @@ def test_action(name, monkeypatch):
     from runcase import attempt, run
 
     monkeypatch.setattr(sys, "argv", ["runcase.py", "mailslit"])
+    monkeypatch.setitem(sys.modules, "PIL.Image", None)  # The cases were recorded without Pillow.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         got = attempt(lambda: run(mailslit, CASES[name]))

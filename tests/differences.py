@@ -68,6 +68,11 @@ BACKSLASH = "in an archive, names that are equal but for the kind of slash count
 EMAIL = "the subject is set, and headers about the encoding of the old body are left out"
 REQUEST = "[MS-OXOTASK] 2.2.3: the class of a task request tells its type"
 
+NAMELESS = "[MS-OXCMSG] 2.2.2: names are optional; a picture without one gets a name when saved"
+PRESENTATION = "[MS-OLEDS] 2.3.4: presentation streams are given; extract-msg raises AttributeError"
+LINKED = "[MS-OLEDS] 2.3.3: the stream of a link is read; extract-msg raises TypeError"
+OBJECT = "[MS-DOC] 2.9.165: the format is the second number, and a third may follow"
+
 #: Cases of saving, writing and fields, and why the result is another one.
 ACTIONS = {
     "items-calendar-012": COUNTER,
@@ -81,6 +86,12 @@ ACTIONS = {
     **dict.fromkeys(("items-other-003", "items-other-036"), ORDER),
     "items-other-006": "a birthday that is only stored as a local day is shown",
     "items-other-037": "entries of the journal have header lines and can be saved",
+    **dict.fromkeys((f"ole-attachments-{n:03}" for n in (1, 2, 3)), PRESENTATION),
+    "ole-attachments-006": NAMELESS,
+    "ole-attachments-011": RAW_NAMES,
+    "ole-attachments-013": EMAIL,
+    "ole-attachments-028": LINKED,
+    "ole-attachments-029": OBJECT,
     **dict.fromkeys(("write-export-006", "write-export-007"), NAMED),
     "write-olewriter-014": "an empty new name is refused, and no broken file is left",
     "save-embedded-005": "an attached message without a name is saved under its date and subject",

@@ -35,7 +35,7 @@ fn backgrounds_borders_and_pictures_are_round() {
         ("background:red;border-radius:8px", vec![[6; 4]]),
         ("height:40pt;background:red;border-radius:0 0 20px 20px", vec![[0, 0, 15, 15]]),
         ("background:red;border-top-left-radius:4pt", vec![[4, 0, 0, 0]]),
-        ("background:red;border-radius:10pt/2pt", vec![[10; 4]]),
+        ("height:20pt;background:red;border-radius:10pt/2pt", vec![[10; 4]]),
         ("border:1px solid red;border-radius:4pt", vec![[4; 4]]),
         ("background:red;border:1px solid blue;border-radius:4pt", vec![[4; 4]; 2]),
         // Borders that differ are drawn straight.

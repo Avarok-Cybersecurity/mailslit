@@ -8,19 +8,26 @@ import string
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from . import _save
-from ._attachment_base import AttachmentBase
-from .enums import AttachmentType, ErrorBehavior
-from .exceptions import (
+from .. import _save
+from .._attachment_base import AttachmentBase
+from ..enums import AttachmentType, ErrorBehavior, SaveType
+from ..exceptions import (
     FeatureNotImplemented,
     InvalidFileFormatError,
     StandardViolationError,
     UnrecognizedMSGTypeError,
 )
+from .custom_att_handler import STORAGE, CustomAttachmentHandler, getHandler, registerHandler
 
 if TYPE_CHECKING:
     from email.message import Message
     from typing import Any
+
+__all__ = [
+    "Attachment", "AttachmentBase", "BrokenAttachment", "CustomAttachment",
+    "CustomAttachmentHandler", "EmbeddedMsgAttachment", "SignedAttachment",
+    "UnsupportedAttachment", "WebAttachment", "registerHandler",
+]  # fmt: skip
 
 _log = logging.getLogger(__name__)
 _NO_DATA = {
@@ -30,15 +37,8 @@ _NO_DATA = {
 }
 
 
-class Attachment(AttachmentBase):
-    """A file."""
-
-    type = AttachmentType.DATA
-    _is_file = True
-
-    @cached_property
-    def data(self) -> Any:
-        return self._stream(0x3701, 0x0102)
+class _Named(AttachmentBase):
+    """A file, which gets a name if the sender gave it none."""
 
     @cached_property
     def randomFilename(self) -> str:
@@ -54,6 +54,41 @@ class Attachment(AttachmentBase):
 
     def _save_to(self, target, options):
         return _save.save_file(target, self, self.data, options)
+
+
+class Attachment(_Named):
+    """A file."""
+
+    type = AttachmentType.DATA
+    _is_file = True
+
+    @cached_property
+    def data(self) -> Any:
+        return self._stream(0x3701, 0x0102)
+
+
+class CustomAttachment(_Named):
+    """An object of another program. ``customHandler`` knows what is in it."""
+
+    type = AttachmentType.CUSTOM
+
+    def __init__(self, msg, number, path) -> None:
+        super().__init__(msg, number, path)
+        self.customHandler: CustomAttachmentHandler = getHandler(self)
+
+    @property
+    def data(self) -> Any:
+        return self.customHandler.data
+
+    @property
+    def _is_file(self) -> bool:  # type: ignore[override]
+        return isinstance(self.data, bytes)
+
+    def _asked_name(self, kwargs):
+        return kwargs.get("customFilename") or self.customHandler.name or self.name
+
+    def _save_to(self, target, options):
+        return super()._save_to(target, options) if self._is_file else (SaveType.NONE, None)
 
 
 class EmbeddedMsgAttachment(AttachmentBase):
@@ -109,6 +144,18 @@ class UnsupportedAttachment(AttachmentBase):
     type = AttachmentType.UNSUPPORTED
 
 
+def _custom(msg, number, path, behavior):
+    try:
+        return CustomAttachment(msg, number, path)
+    except FeatureNotImplemented:
+        raise
+    except Exception:  # Handlers may be anybody's.
+        if not behavior & ErrorBehavior.ATTACH_BROKEN:
+            raise
+        _log.exception("Error processing attachment at %s", path[-1])
+        return BrokenAttachment(msg, number, path)
+
+
 def read(msg, number, name, behavior):
     """The attachment in a storage."""
     reader, path = msg._shared.reader, (*msg._path, name)
@@ -119,13 +166,14 @@ def read(msg, number, name, behavior):
         return Attachment(msg, number, path)
     kind, tolerated = UnsupportedAttachment, ErrorBehavior.ATTACH_NOT_IMPLEMENTED
     try:
-        inner = reader.find(number, "__substg1.0_3701000D")
+        inner = reader.find(number, STORAGE)
         if inner is not None and reader.is_storage(inner):
-            if method not in (None, 5):
-                raise FeatureNotImplemented("Objects of other programs are not read.")
-            return EmbeddedMsgAttachment(
-                msg, number, path, msg._open_inner(inner, (*path, "__substg1.0_3701000D"))
-            )
+            is_message = reader.find(inner, "__properties_version1.0") is not None
+            if method == 5 or (method is None and is_message):
+                return EmbeddedMsgAttachment(
+                    msg, number, path, msg._open_inner(inner, (*path, STORAGE))
+                )
+            return _custom(msg, number, path, behavior)
         if method == 7:
             return WebAttachment(msg, number, path)
         if method == 1:
