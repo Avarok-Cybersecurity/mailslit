@@ -63,12 +63,11 @@ def simple(text):
 
 
 def finds(text, line):
-    """Some readers give text from right to left in the order in which it stands on the page."""
-    line = simple(line)
+    """Some readers give words from right to left, or their letters, in the order in which they stand on the page."""
     if any(unicodedata.bidirectional(c) in ("R", "AL") for c in line):
-        text, line = (re.sub(r"[()]", "", part) for part in (text, line))
-        return line in text or line[::-1] in text
-    return line in text
+        words = re.sub(r"[()]", "", line).split()
+        return all(simple(word) in text or simple(word)[::-1] in text for word in words)
+    return simple(line) in text
 
 
 def main():
