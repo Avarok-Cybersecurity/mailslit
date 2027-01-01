@@ -108,10 +108,10 @@ class Part:
     @cached_property
     def message(self) -> Message:
         """The part, read by Python's package."""
-        from email import message_from_bytes
+        from email import message_from_bytes, policy
 
         start, end = self._place
-        return message_from_bytes(self._mail[start:end])
+        return message_from_bytes(self._mail[start:end], policy=policy.default)
 
     @cached_property
     def content(self) -> bytes:

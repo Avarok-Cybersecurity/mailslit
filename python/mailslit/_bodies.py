@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import warnings
 from typing import TYPE_CHECKING
 
@@ -19,12 +20,13 @@ if TYPE_CHECKING:
     from .enums import SaveType
 
 _RULE = "-" * 17
-_LATER = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "\n": "<br/>"}
+_LATER = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "\n": "<br/>", "'": "&#x27;"}
+_SPACES = re.compile("  +")
 
 
 def _for_html(value):
     signs = (_LATER.get(c) or (c if ord(c) < 0x80 else f"&#{ord(c)};") for c in value)
-    return "".join(signs)
+    return _SPACES.sub(lambda found: "&nbsp;" * len(found[0]), "".join(signs))
 
 
 class Saveable(MSGFile):
@@ -100,6 +102,8 @@ class Saveable(MSGFile):
 
     @property
     def htmlInjectableHeader(self) -> str:
+        if self.headerFormatProperties is None:
+            return ""
         return self.getInjectableHeader(
             '<div id="injectedHeader"><div><p class="MsoNormal">',
             "<br/>",
@@ -111,11 +115,11 @@ class Saveable(MSGFile):
 
     @property
     def rtfPlainInjectableHeader(self) -> bytes:
-        return _rtf.plain_block(self)
+        return _rtf.plain_block(self) if self.headerFormatProperties is not None else b""
 
     @property
     def rtfEncapInjectableHeader(self) -> bytes:
-        return _rtf.html_block(self)
+        return _rtf.html_block(self) if self.headerFormatProperties is not None else b""
 
     @property
     def htmlBodyPrepared(self) -> bytes | None:
@@ -200,7 +204,7 @@ class Saveable(MSGFile):
         if self.headerText:
             return self.headerText.encode("utf-8", "replace")
         names = ("From", "To", "Cc", "Bcc", "Subject", "Date", "Message-ID")
-        values = {**dict(self.header.items()), "Subject": self.subject}
+        values = {**dict(self.header.items()), "Subject": str(self.subject)}
         found = {name.lower(): value for name, value in values.items()}
         return "".join(f"{n}: {found.get(n.lower()) or ''}\n" for n in names).encode()
 

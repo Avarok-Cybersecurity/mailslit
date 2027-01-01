@@ -66,7 +66,6 @@ VISIBLE = "saveAttachments(skipHidden=True) saves those that are not hidden"
 PDF = "PDF files are drawn by this package; wkhtmltopdf is not used"
 BACKSLASH = "in an archive, names that are equal but for the kind of slash count as equal"
 EMAIL = "the subject is set, and headers about the encoding of the old body are left out"
-WORD = "text behind a > is not read as a part of the control word before it"
 REQUEST = "[MS-OXOTASK] 2.2.3: the class of a task request tells its type"
 
 #: Cases of saving, writing and fields, and why the result is another one.
@@ -100,8 +99,7 @@ ACTIONS = {
     "format-prepared-013": "a file in one encoding is not written in two",
     "format-raw-001": RAW_NAMES,
     "format-raw-002": "raw.zip holds what is in an attached message",
-    **dict.fromkeys(("format-rtf-028", "format-rtf-029"), WORD),
-    **dict.fromkeys(("format-text-007", "format-text-009"), ORDER),
+    "format-text-009": ORDER,
 }
 
 #: Command lines, and why they do something else.

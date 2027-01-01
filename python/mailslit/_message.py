@@ -177,7 +177,7 @@ class MessageBase(Saveable, CommonFields):
 
     def deencapsulateBody(self, rtfBody, bodyType) -> bytes | str | None:
         """The HTML (bytes) or the text (str) that RTF wraps; None when it wraps something else."""
-        convert = self.kwargs.get("deencapsulationFunc")
+        convert = self.deencapsulationFunc
         if convert is not None:
             return convert(rtfBody, bodyType)
         found = self._unwrapped if rtfBody is self.rtfBody else _mailslit.rtf_unwrap(rtfBody)

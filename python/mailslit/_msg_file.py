@@ -14,6 +14,7 @@ from .msg_path import MSGPath
 from .ole_writer import exported, put
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from typing import Any
 
     from typing_extensions import Self
@@ -41,6 +42,11 @@ class MSGFile(Storage):
         item = cls.__new__(cls)
         item._set_up(*place)
         return item
+
+    @property
+    def deencapsulationFunc(self) -> Callable[..., Any] | None:
+        """The caller's own function for HTML out of RTF, if one was given."""
+        return self.kwargs.get("deencapsulationFunc")
 
     def _set_up(self, shared, number, path, kwargs, source, depth) -> None:
         self._owner = 1 if depth else 0

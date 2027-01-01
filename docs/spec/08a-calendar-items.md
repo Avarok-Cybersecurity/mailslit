@@ -46,8 +46,8 @@ MessageBase
   CalendarBase
     Calendar
       AppointmentMeeting      IPM.Appointment
-      MeetingException        IPM.OLE.CLASS.{00061055-…}
     MeetingRelated
+      MeetingException        IPM.OLE.CLASS.{00061055-…}
       MeetingRequest  MeetingCancellation  MeetingResponse  MeetingForwardNotification
 ```
 

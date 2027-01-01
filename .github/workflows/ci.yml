@@ -110,6 +110,12 @@ jobs:
           theirs/bin/python -I "$GITHUB_WORKSPACE/compat/dump.py" extract_msg mails theirs.jsonl
           ours/bin/python -I "$GITHUB_WORKSPACE/compat/dump.py" mailslit mails ours.jsonl
           python "$GITHUB_WORKSPACE/compat/compare.py" theirs.jsonl ours.jsonl
+      # Every file that both packages write for these mails, in eleven ways.
+      - run: |
+          cd "$RUNNER_TEMP"
+          theirs/bin/python -I "$GITHUB_WORKSPACE/compat/saved.py" extract_msg mails theirs.jsonl
+          ours/bin/python -I "$GITHUB_WORKSPACE/compat/saved.py" mailslit mails ours.jsonl
+          python "$GITHUB_WORKSPACE/compat/compare_saved.py" theirs.jsonl ours.jsonl
 
   # The PDF writer, seen by programs that have nothing to do with it. None of them is shipped.
   pdf:

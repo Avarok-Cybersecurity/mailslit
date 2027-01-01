@@ -14,7 +14,6 @@ from ._calendar_fields import (
     RequestFields,
     ResponseFields,
 )
-from ._fields import APPOINTMENT
 from ._message import MessageBase
 from .enums import (
     AppointmentStateFlag,
@@ -26,7 +25,6 @@ from .enums import (
 )
 
 _STATUS = {
-    ResponseStatus.NONE: "None",
     ResponseStatus.ORGANIZED: "Meeting organizer",
     ResponseStatus.TENTATIVE: "Tentatively accepted",
     ResponseStatus.ACCEPTED: "Accepted",
@@ -57,9 +55,8 @@ class _WithDates(CalendarBase):
         return {"-status-": {"Meeting Status": self._answer()}}
 
     def _answer(self):
-        """The status in words; None when the item does not store it."""
-        stored = self.getNamedProp("8218", APPOINTMENT) is not None
-        return _STATUS[self.responseStatus] if stored else None
+        """The status in words; None when the item says nothing."""
+        return _STATUS[self.responseStatus] if self.responseStatus else None
 
     def _repeats(self):
         series = self.appointmentRecur
@@ -148,7 +145,7 @@ class MeetingForwardNotification(ForwardFields, _WithDates, MeetingRelated):
         return {}
 
 
-class MeetingException(ExceptionFields, ForwardFields, Calendar):
+class MeetingException(ExceptionFields, MeetingRelated):
     """One meeting of a series that differs from the others."""
 
     def _save_to(self, target, options):

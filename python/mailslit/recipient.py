@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import cached_property
 
 from ._storage import Storage
+from .structures.entry_id import AddressBookEntryID, EntryID, PermanentEntryID
 
 
 class Recipient(Storage):
@@ -53,3 +54,12 @@ class Recipient(Storage):
     @cached_property
     def searchKey(self) -> bytes | None:
         return self._stream(0x300B, 0x0102)
+
+    @cached_property
+    def entryID(self) -> EntryID | None:
+        """The address as an object; its class tells which kind of address it is."""
+        raw = self._stream(0x0FFF, 0x0102)
+        if not raw:
+            return None
+        found: EntryID = EntryID.autoCreate(raw)
+        return PermanentEntryID(raw) if isinstance(found, AddressBookEntryID) else found

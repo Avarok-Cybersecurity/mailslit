@@ -74,7 +74,8 @@ def _folder_name(message, options):
 def default_folder_name(message):
     date = message.parsedDate
     date = "00-00-00_0000" if date is None else "{:04}-{:02}-{:02}_{:02}{:02}".format(*date)
-    return f"{date} {cleaned(message.subject or '') or '[No subject]'}"
+    subject = cleaned(message.subject) if message.subject else "[No subject]"
+    return f"{date} {subject}".rstrip()
 
 
 def save_message(message, target, options):

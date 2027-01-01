@@ -26,10 +26,14 @@ DISPOSITIONS = (
 ENCODINGS = (b"base64", b"quoted-printable", b"7bit", b"8BIT", b"BASE64", b"Quoted-Printable", b"q")
 BODIES = (
     b"", b"text", b"line\r\nline\r\n", b"SGVsbG8=", b"SGVs\r\nbG8h\r\n", b"SGVsbG8", b"S",
-    b"SGVsb", b"SG=VsbG8=QUJD", b"S!G V-s", b"=3D=\r\nx=", b"a=C3=A9 =XY==20=\n=", b"\xc3\xa9\r\n",
+    b"SGVsb", b"S!G V-s", b"=3D=\r\nx=", b"a=C3=A9 =XY==20=\n=", b"\xc3\xa9\r\n",
     b"=\rx\ny",
-    b"--b0x\r\n", b"-- b0\n", b"\n\n", b"====", b"QUI=\r\nQUI=",
+    b"--b0x\r\n", b"-- b0\n", b"\n\n", b"====",
 )  # fmt: skip
+
+
+#: What stands behind the padding is ignored by some versions of Python, and read by others.
+AFTER_PADDING = b"a=C3=A9 =XY==20=\n="
 
 
 def a_mail(pick, depth=0):
@@ -45,14 +49,16 @@ def a_mail(pick, depth=0):
         lines.append(b"content-type:" + pick.choice((b" ", b"", b"\t")) + pick.choice(TYPES))
     if pick.random() < 0.4:
         lines.append(b"Content-Disposition: " + pick.choice(DISPOSITIONS))
-    if pick.random() < 0.6:
-        lines.append(b"Content-Transfer-Encoding: " + pick.choice(ENCODINGS))
+    body = pick.choice(BODIES)
+    encoding = pick.choice(ENCODINGS)
+    if pick.random() < 0.6 and (body != AFTER_PADDING or encoding.lower() != b"base64"):
+        lines.append(b"Content-Transfer-Encoding: " + encoding)
     pick.shuffle(lines)
     if pick.random() < 0.05:
         lines.insert(0, b"From someone")
     text = b"".join(line + end for line in lines) + (end if pick.random() < 0.95 else b"no header")
     if not inner:
-        return text + pick.choice(BODIES)
+        return text + body
     text += pick.choice((b"", b"preamble" + end))
     for _ in range(pick.randrange(1, 4)):
         text += b"--" + boundary + pick.choice((b"", b"", b" \t")) + end + a_mail(pick, depth + 1)
@@ -114,3 +120,9 @@ def test_what_is_read_better():
     assert got(spaced)[0][4] == b"Hello"
     ended = b"Content-Type: multipart/mixed; boundary=b\n\n--b\n--b--\nbehind"
     assert got(ended) == []
+
+
+@pytest.mark.parametrize("text", [b"QUI=\r\nQUI=", b"QU=I=QUJD"])
+def test_base64_ends_at_its_padding(text):
+    mail = b"Content-Transfer-Encoding: base64\r\n\r\n" + text
+    assert [content for *_, content in got(mail)] == [b"AB"]

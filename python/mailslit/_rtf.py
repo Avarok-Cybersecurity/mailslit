@@ -33,8 +33,10 @@ _END = (
 )
 _SIGNS = {
     "<": r"{\*\htmltag84 &lt;}\htmlrtf <\htmlrtf0 ",
-    ">": r"{\*\htmltag84 &gt;}\htmlrtf >\htmlrtf0 ",
+    ">": r"{\*\htmltag84 &gt;}\htmlrtf >\htmlrtf0",
 }
+#: A digit would belong to the number of the control word before it.
+_SWALLOWED = re.compile(r"(>\\htmlrtf0)(?=\d)")
 
 
 def escaped(text):
@@ -66,7 +68,8 @@ def plain_block(message):
 
 def html_block(message):
     def line(name, value):
-        return _LINE.format(name, "".join(_SIGNS.get(c) or escaped(c) for c in value))
+        value = "".join(_SIGNS.get(c) or escaped(c) for c in value)
+        return _LINE.format(name, _SWALLOWED.sub(r"\1 ", value))
 
     return message.getInjectableHeader(_START, _BREAK, _END, line).encode("ascii")
 
@@ -117,17 +120,17 @@ def _head_end(tokens):
 
 
 def injected(message, rtf):
-    """The RTF with the block in front of its text."""
+    """The RTF with the block, if there is one, in front of its text."""
     if not rtf:
         raise AttributeError("Cannot inject the RTF header without an RTF body attribute.")
     is_html = _FROM_HTML.search(rtf) is not None
     if is_html:
         body = _IN_TAG.search(rtf)
         if body:
-            return rtf[: body.end()] + html_block(message) + rtf[body.end() :]
+            return rtf[: body.end()] + message.rtfEncapInjectableHeader + rtf[body.end() :]
     tokens = _tokens(rtf)
     end = _head_end(tokens)
-    block = html_block(message) if is_html else plain_block(message)
+    block = message.rtfEncapInjectableHeader if is_html else message.rtfPlainInjectableHeader
 
     def written(part):
         return b"".join(token + b" " if kind == "word" else token for kind, token, _ in part)

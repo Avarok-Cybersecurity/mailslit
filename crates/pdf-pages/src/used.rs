@@ -158,7 +158,7 @@ fn host_font(objects: &mut Objects, font: &Font, host: &Host) -> Option<Ref> {
         }
     };
     // Six letters before the name mark a part of a font; they only have to differ within a file.
-    let mut rest = objects.reserve().0;
+    let mut rest = objects.next();
     let mut name = String::from("/");
     for _ in 0..6 {
         name.push(char::from(b'A' + (rest % 26) as u8));

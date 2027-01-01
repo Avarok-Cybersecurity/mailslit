@@ -83,8 +83,17 @@ def data(*place: Any) -> Field[Any]:
     return Field(_source(place, _tagged_data), _same, None)
 
 
+def _below_zero(value):
+    return value - (1 << 32) if value >= 1 << 31 else value
+
+
 def number(*place: Any, absent: Any = None) -> Field[Any]:
     return Field(_source(place, _tagged_fixed), _same, absent)
+
+
+def signed(*place: Any) -> Field[int | None]:
+    """A number of 32 bits that can be below zero."""
+    return Field(_source(place, _tagged_fixed), _below_zero, None)
 
 
 def numbers(*place: Any) -> Field[tuple[int, ...] | None]:

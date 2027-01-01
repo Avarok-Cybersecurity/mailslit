@@ -11,6 +11,7 @@ from ._fields import (
     flag,
     member,
     number,
+    signed,
     structure,
     text,
     texts,
@@ -56,7 +57,7 @@ class TaskFields:
     taskMode = member(COMMON, 0x8518, TaskMode)
     taskMultipleRecipients = member(TASK, 0x8120, TaskMultipleRecipients)
     taskNoCompute = flag(TASK, 0x8124, absent=None)
-    taskOrdinal = number(TASK, 0x8123)
+    taskOrdinal = signed(TASK, 0x8123)
     taskOwner = text(TASK, 0x811F)
     taskOwnership = member(TASK, 0x8129, TaskOwnership)
     taskRecurrence = structure(TASK, 0x8116, RecurrencePattern)

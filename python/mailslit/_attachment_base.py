@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from ._save import SavedAttachment
 from ._storage import Storage
 from .enums import AttachmentType
+from .structures._bytes import guid
 
 if TYPE_CHECKING:
     import datetime
@@ -34,6 +35,13 @@ class AttachmentBase(SavedAttachment, Storage):
     @property
     def dir(self) -> str:
         return self._path[-1]
+
+    @property
+    def clsid(self) -> str:
+        """The kind of program object that is attached; zeros for a file."""
+        reader = self._shared.reader
+        found = reader.find(self._number, "__substg1.0_3701000D")
+        return guid(bytes(16) if found is None else reader.about(found)[0])[1:-1]
 
     @property
     def data(self) -> Any:

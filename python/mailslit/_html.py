@@ -37,6 +37,13 @@ _EMPTY = {
     "isindex", "nextid", "spacer",
 }  # fmt: skip
 
+#: Attributes that are lists of words.
+_LIST = {"class", "accesskey", "dropzone"}
+_LISTS = {
+    "a": _LIST | {"rel", "rev"}, "link": _LIST | {"rel", "rev"}, "td": _LIST | {"headers"},
+    "th": _LIST | {"headers"}, "form": _LIST | {"accept-charset"}, "object": _LIST | {"archive"},
+}  # fmt: skip
+
 
 def decoded(html):
     """The text of an HTML body, by its mark, by what it says of itself, or by what fits."""
@@ -121,12 +128,14 @@ class _Writer(HTMLParser):
                 break
 
     def _attributes(self, tag, attrs):
-        values = {name: value or "" for name, value in reversed(attrs)}
+        values = {name: value or "" for name, value in attrs}
+        for name in values.keys() & _LISTS.get(tag, _LIST):
+            values[name] = " ".join(values[name].split())
         source = values.get("src", "")
         if tag == "img" and source.startswith("cid:") and source[4:] in self._pictures:
             values["src"] = picture_address(self._pictures[source[4:]])
         if tag == "meta":
-            self.names_type |= values.get("http-equiv", "").lower() == "content-type"
+            self.names_type |= values.get("http-equiv") == "Content-Type"
             if "charset" in values:
                 values["charset"] = "utf-8"
             elif "content" in values:
@@ -167,7 +176,9 @@ class _Writer(HTMLParser):
         self._as_it_is(f"<!{decl}>\n")
 
     def unknown_decl(self, data):
-        self._as_it_is(f"<![{data}]>")
+        # Conditions of Outlook, such as ``<![if !vml]>``. Browsers take both forms for a comment.
+        is_text = data.startswith("CDATA[")
+        self._as_it_is(f"<![{data}]]>" if is_text else f"<?{data}?>")
 
     def handle_pi(self, data):
         self._as_it_is(f"<?{data}>")

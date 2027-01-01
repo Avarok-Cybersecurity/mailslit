@@ -26,6 +26,11 @@ impl Objects {
         Objects { out: b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n".to_vec(), places: Vec::new() }
     }
 
+    /// The number that the next object gets.
+    pub fn next(&self) -> u32 {
+        self.places.len() as u32 + 1
+    }
+
     /// A number for an object that is written later.
     pub fn reserve(&mut self) -> Ref {
         self.places.push(0);
@@ -72,6 +77,7 @@ impl Objects {
 
     pub fn finish(mut self, catalog: Ref, info: Ref) -> Vec<u8> {
         let (start, id) = (self.out.len(), mark(&self.out));
+        debug_assert!(!self.places.contains(&0), "a reserved object was not written");
         let mut end = String::new();
         let _ = write!(end, "xref\n0 {}\n0000000000 65535 f \n", self.places.len() + 1);
         for place in &self.places {
