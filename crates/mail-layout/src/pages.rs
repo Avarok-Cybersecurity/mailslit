@@ -114,11 +114,14 @@ fn draw(document: &mut Document, strip: &Strip, paper: Paper, height: f32) {
 fn cuts(strip: &Strip, height: f32) -> Vec<f32> {
     let mut whole: Vec<(f32, f32)> = strip.items.iter().filter_map(Item::whole).collect();
     whole.sort_by(|a, b| a.0.total_cmp(&b.0));
-    // Parts beside each other become one.
+    // Parts beside each other become one. Lines that are set close overlap a little, and stay two.
     let mut blocks: Vec<(f32, f32)> = Vec::with_capacity(whole.len());
     for (top, bottom) in whole {
         match blocks.last_mut() {
-            Some(last) if top < last.1 && bottom.max(last.1) - last.0 <= height => {
+            Some(last)
+                if last.1.min(bottom) - top > (bottom - top).min(last.1 - last.0) / 2.0
+                    && bottom.max(last.1) - last.0 <= height =>
+            {
                 last.1 = last.1.max(bottom)
             }
             _ => blocks.push((top, bottom)),

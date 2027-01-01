@@ -137,6 +137,14 @@ fn pages_cut_no_line() {
 }
 
 #[test]
+fn lines_set_close_fill_every_page() {
+    // 150 lines of 12 points on pages of 785 points, behind a line that could stand alone.
+    let many = "x<br>".repeat(150);
+    let pdf = pdf(&format!("<p>first</p><div style='font-size:12pt;line-height:1'>{many}</div>"));
+    assert_eq!(pages(&pdf), 3);
+}
+
+#[test]
 fn what_no_font_has_is_told() {
     assert_eq!(pdf("\u{4f60}\u{597d}, \u{17c}\u{f3}\u{142}w").missing, ['\u{4f60}', '\u{597d}']);
 }
