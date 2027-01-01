@@ -139,6 +139,26 @@ The layout is mailslit's own, and not the one of a browser pixel by pixel.
 | fonts that forbid embedding | not used |
 | tags for screen readers | none |
 
+Every change draws the public test mails with both and compares the pages
+([`compat/compare_pages.py`](../compat/compare_pages.py)). On 1 January 2027, on a GitHub-hosted runner with Ubuntu 24.04, its
+package of wkhtmltopdf, extract-msg 0.60.2 and mailslit 0.2.0:
+
+| Of the 136 mails that both draw | mails |
+|---|---:|
+| every letter and digit that wkhtmltopdf shows is there | 133 |
+| same number of pictures | 132 |
+| same number of pages | 121 |
+| words at the same place, within 10 % of the width of the page | 126 |
+| words at the same place, within 2 % | 5 |
+
+- The last row is low because the layout is another one: margins are wider, and text has the size that the mail asks for, while
+  wkhtmltopdf makes it about a quarter smaller. Long mails so get more pages: the largest difference is 20 instead of 5.
+- The three mails with other letters: in two, the routes read another code page; in one, an arrow of the font Wingdings is a letter
+  for wkhtmltopdf and an arrow here.
+- The four mails with another number of pictures: in three, wkhtmltopdf draws signs for pictures that it could not load; in one, it
+  cuts pictures into pieces.
+- mailslit draws 28 more: 22 that extract-msg cannot read, and 6 for which wkhtmltopdf ends with an error.
+
 ## The command line
 
 `python -m mailslit` has the options of `python -m extract_msg`. `--raw` is accepted and does nothing in both; `saveRaw()` does it. The exit
