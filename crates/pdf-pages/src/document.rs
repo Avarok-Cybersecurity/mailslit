@@ -4,6 +4,7 @@ use crate::content::{Color, Content, Rect};
 use crate::flate::zlib;
 use crate::fonts::{FontSource, Fonts};
 use crate::object::{text, Objects, Ref};
+use crate::shape::Shape;
 use crate::text::{Glyph, Style};
 use crate::used::Used;
 use crate::{pictures, Picture};
@@ -102,16 +103,23 @@ impl Document {
         }
     }
 
+    /// Draws the part of a shape that is within a rectangle, or all of it.
+    pub fn shape(&mut self, shape: &Shape, color: Color, within: Option<Rect>) {
+        if let Some((_, content, _)) = &mut self.page {
+            content.shape(shape, color, within);
+        }
+    }
+
     /// Stores a picture once. It can be drawn on any page, any number of times.
     pub fn add_picture(&mut self, picture: &Picture) -> PictureId {
         self.pictures.push(pictures::write(&mut self.objects, picture));
         PictureId(self.pictures.len() - 1)
     }
 
-    /// Draws a picture that fills the rectangle.
-    pub fn picture(&mut self, picture: PictureId, rect: Rect) {
+    /// Draws a picture that fills the shape.
+    pub fn picture(&mut self, picture: PictureId, shape: &Shape) {
         if let Some((_, content, _)) = &mut self.page {
-            content.picture(picture.0, rect);
+            content.picture(picture.0, shape);
         }
     }
 

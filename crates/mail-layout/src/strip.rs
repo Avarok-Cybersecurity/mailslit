@@ -2,17 +2,19 @@
 
 use alloc::string::String;
 use alloc::vec::Vec;
-use pdf_pages::{Color, Glyph, PictureId, Rect};
+use pdf_pages::{Color, Glyph, PictureId, Rect, Shape};
 
 /// Something at its place, in points from the upper left corner of the strip.
 #[derive(Debug, Clone)]
 pub enum Item {
     /// A filled rectangle.
     Rect(Rect, Color),
+    /// A filled rectangle with round corners, or a line along its edge.
+    Shape(Shape, Color),
     /// A part of a line of text.
     Text(Text),
-    /// A picture.
-    Picture(Rect, PictureId),
+    /// A picture, which may have round corners.
+    Picture(Shape, PictureId),
     /// A part that leads to an address.
     Link(Rect, String),
 }
@@ -57,7 +59,10 @@ impl Item {
                 text.x += right;
                 text.y += down;
             }
-            Item::Rect(rect, _) | Item::Picture(rect, _) | Item::Link(rect, _) => {
+            Item::Rect(rect, _)
+            | Item::Link(rect, _)
+            | Item::Shape(Shape { rect, .. }, _)
+            | Item::Picture(Shape { rect, .. }, _) => {
                 rect.x += right;
                 rect.y += down;
             }
@@ -71,9 +76,11 @@ impl Item {
                 text.y *= by;
                 text.size *= by;
             }
-            Item::Rect(rect, _) | Item::Picture(rect, _) | Item::Link(rect, _) => {
-                let Rect { x, y, width, height } = *rect;
-                *rect = Rect { x: x * by, y: y * by, width: width * by, height: height * by };
+            Item::Rect(rect, _) | Item::Link(rect, _) => *rect = scaled(rect, by),
+            Item::Shape(shape, _) | Item::Picture(shape, _) => {
+                shape.rect = scaled(&shape.rect, by);
+                shape.corners = shape.corners.map(|corner| corner.map(|one| one * by));
+                shape.line = shape.line.map(|line| line * by);
             }
         }
     }
@@ -82,8 +89,12 @@ impl Item {
     pub(crate) fn whole(&self) -> Option<(f32, f32)> {
         match self {
             Item::Text(text) => Some((text.y - text.size * 0.95, text.y + text.size * 0.25)),
-            Item::Picture(rect, _) => Some((rect.y, rect.y + rect.height)),
+            Item::Picture(Shape { rect, .. }, _) => Some((rect.y, rect.y + rect.height)),
             _ => None,
         }
     }
+}
+
+fn scaled(&Rect { x, y, width, height }: &Rect, by: f32) -> Rect {
+    Rect { x: x * by, y: y * by, width: width * by, height: height * by }
 }

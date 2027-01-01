@@ -1,6 +1,7 @@
 //! What is drawn on one page: the operators of ISO 32000-1, 8 and 9.
 
 use crate::object::number;
+use crate::shape::Shape;
 use crate::text::{Glyph, Source};
 use crate::used::Used;
 use alloc::vec::Vec;
@@ -62,8 +63,38 @@ impl Content {
         self.out.extend_from_slice(b"f\n");
     }
 
-    pub fn picture(&mut self, name: usize, rect: Rect) {
+    fn path(&mut self, shape: &Shape) {
+        shape.path(self.height, |values, operator| self.numbers(values, operator));
+    }
+
+    /// Draws the part of a shape that is within a rectangle.
+    pub fn shape(&mut self, shape: &Shape, color: Color, within: Option<Rect>) {
+        self.fill(color);
+        if let Some(within) = within {
+            self.out.extend_from_slice(b"q\n");
+            self.path(&Shape::new(within, Default::default()));
+            self.out.extend_from_slice(b"W n\n");
+        }
+        self.path(shape);
+        match shape.line {
+            Some(line) => {
+                self.path(&shape.inner([line; 4]));
+                self.out.extend_from_slice(b"f*\n");
+            }
+            None => self.out.extend_from_slice(b"f\n"),
+        }
+        if within.is_some() {
+            self.out.extend_from_slice(b"Q\n");
+        }
+    }
+
+    pub fn picture(&mut self, name: usize, shape: &Shape) {
+        let rect = shape.rect;
         self.out.extend_from_slice(b"q\n");
+        if shape.is_round() {
+            self.path(shape);
+            self.out.extend_from_slice(b"W n\n");
+        }
         let bottom = self.height - rect.y - rect.height;
         self.numbers(&[rect.width, 0.0, 0.0, rect.height, rect.x, bottom], "cm");
         self.out.extend_from_slice(alloc::format!("/I{name} Do\nQ\n").as_bytes());

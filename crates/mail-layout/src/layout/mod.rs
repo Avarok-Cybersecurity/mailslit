@@ -4,6 +4,7 @@
 
 mod block;
 mod columns;
+mod edge;
 mod grid;
 mod inline;
 mod lines;
@@ -22,7 +23,7 @@ use alloc::rc::Rc;
 use alloc::string::String;
 use alloc::vec::Vec;
 use inline::Paragraph;
-use pdf_pages::{Document, Glyph, PictureId};
+use pdf_pages::{Document, Glyph, PictureId, Shape};
 
 /// The engine that this crate brings.
 pub struct FlowEngine;
@@ -50,7 +51,9 @@ impl Engine for FlowEngine {
         let height = flow.y;
         let right = flow.items.iter().map(|item| match item {
             Item::Text(text) => text.x + text.width(),
-            Item::Picture(rect, _) | Item::Rect(rect, _) => rect.x + rect.width,
+            Item::Rect(rect, _)
+            | Item::Shape(Shape { rect, .. }, _)
+            | Item::Picture(Shape { rect, .. }, _) => rect.x + rect.width,
             Item::Link(..) => 0.0,
         });
         let right = right.fold(0.0, f32::max);

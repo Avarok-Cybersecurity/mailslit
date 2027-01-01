@@ -1,5 +1,6 @@
 //! A paragraph: texts of different looks, pictures and boxes, before it is cut into lines.
 
+use super::edge::shape;
 use super::picture::Seen;
 use super::Flow;
 use crate::css::{Display, Look};
@@ -153,7 +154,7 @@ impl Flow<'_> {
             Some(Seen::Picture(shown)) => {
                 let rect =
                     pdf_pages::Rect { x: 0.0, y: 0.0, width: shown.width, height: shown.height };
-                let items = alloc::vec![Item::Picture(rect, shown.id)];
+                let items = alloc::vec![Item::Picture(shape(&run.look, rect), shown.id)];
                 paragraph.add_inset(Inset { width: shown.width, height: shown.height, items }, run);
             }
             // The words that the sender wrote for this case. Pictures of one pixel count readers and have none.

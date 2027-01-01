@@ -3,7 +3,7 @@
 use crate::strip::{Item, Strip};
 use crate::{Content, Engine};
 use alloc::vec::Vec;
-use pdf_pages::{About, Document, Rect};
+use pdf_pages::{About, Document, Rect, Shape};
 
 /// The size of the pages, in points.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -61,8 +61,12 @@ fn draw(document: &mut Document, strip: &Strip, paper: Paper, height: f32) {
     for (at, item) in strip.items.iter().enumerate() {
         let (top, bottom) = match item {
             Item::Text(text) => (text.y - text.size * 0.3, text.y - text.size * 0.3),
-            Item::Picture(rect, _) => (rect.y + rect.height / 2.0, rect.y + rect.height / 2.0),
-            Item::Rect(rect, _) | Item::Link(rect, _) => (rect.y, rect.y + rect.height),
+            Item::Picture(Shape { rect, .. }, _) => {
+                (rect.y + rect.height / 2.0, rect.y + rect.height / 2.0)
+            }
+            Item::Rect(rect, _) | Item::Link(rect, _) | Item::Shape(Shape { rect, .. }, _) => {
+                (rect.y, rect.y + rect.height)
+            }
         };
         let first = pages.partition_point(|start| *start <= top).clamp(1, parts.len()) - 1;
         let last = pages.partition_point(|start| *start < bottom).clamp(first + 1, parts.len());
@@ -79,6 +83,10 @@ fn draw(document: &mut Document, strip: &Strip, paper: Paper, height: f32) {
                     Rect { x: rect.x + paper.margin, y: top + down, height: bottom - top, ..*rect };
                 (place.height > 0.0 && place.width > 0.0).then_some(place)
             };
+            let moved = |shape: &Shape| {
+                let Rect { x, y, .. } = shape.rect;
+                Shape { rect: Rect { x: x + paper.margin, y: y + down, ..shape.rect }, ..*shape }
+            };
             match item {
                 Item::Text(text) => {
                     document.text(
@@ -89,11 +97,13 @@ fn draw(document: &mut Document, strip: &Strip, paper: Paper, height: f32) {
                         &text.glyphs,
                     );
                 }
-                Item::Picture(rect, picture) => {
-                    document.picture(
-                        *picture,
-                        Rect { x: rect.x + paper.margin, y: rect.y + down, ..*rect },
-                    );
+                Item::Picture(shape, picture) => document.picture(*picture, &moved(shape)),
+                Item::Shape(shape, color) => {
+                    let Rect { y, height, .. } = shape.rect;
+                    let page =
+                        Rect { x: 0.0, y: paper.margin, width: paper.width, height: to - from };
+                    let cut = y < from || y + height > to;
+                    document.shape(&moved(shape), *color, cut.then_some(page));
                 }
                 Item::Rect(rect, color) => {
                     if let Some(rect) = place(rect) {

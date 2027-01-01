@@ -1,7 +1,7 @@
 //! One page with text in many writing systems: `sampler OUT.pdf [FONT...]`. The fonts are tried in this order.
 //! Prints the lines that a reader has to find in the file.
 
-use pdf_pages::{About, Document, Family, Font, FontSource, Picture, Rect, Style};
+use pdf_pages::{About, Document, Family, Font, FontSource, Picture, Rect, Shape, Style};
 
 struct Files(Vec<String>);
 
@@ -66,7 +66,10 @@ fn main() -> std::io::Result<()> {
             let picture = document.add_picture(&picture);
             document.picture(
                 picture,
-                Rect { x: 50.0 + 120.0 * at as f32, y, width: 104.0, height: 88.0 },
+                &Shape::new(
+                    Rect { x: 50.0 + 120.0 * at as f32, y, width: 104.0, height: 88.0 },
+                    Default::default(),
+                ),
             );
         }
     }

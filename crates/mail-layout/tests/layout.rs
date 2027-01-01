@@ -54,6 +54,9 @@ fn text_comes_in_order_and_without_what_is_hidden() {
         ("<ul><li>a<li>b</ul><ol start=3><li>c</ol>", "\u{2022}|a|\u{2022}|b|3.|c"),
         ("<span style='font-family:Symbol'>\u{b7}</span> x", "\u{2022}| x"),
         ("<pre>a  b\nc</pre>", "a  b|c"),
+        // Signs in front of a headline are text like any other, lines for the list of an inbox are not shown.
+        ("<a><span>\u{1f607}</span><span>\u{1f607}</span>News</a>", "\u{1f607}|\u{1f607}|News"),
+        ("<div style='max-height:0;overflow:hidden'>inbox</div><div style='max-height:0'>b</div>", "b"),
         ("<img src='http://example.org/x.png' alt='Logo'><img src='http://example.org/1.gif' width=1 height=1 alt='no'>", "Logo"),
         ("<![if !supportLists]><span>1.</span><![endif]>item<o:p></o:p>", "1.|item"),
     ] {
@@ -99,7 +102,7 @@ fn pictures_have_their_size_and_are_never_fetched() {
         .into_iter()
         .filter_map(|item| {
             if let Item::Picture(rect, _) = item {
-                Some((rect.width, rect.height))
+                Some((rect.rect.width, rect.rect.height))
             } else {
                 None
             }

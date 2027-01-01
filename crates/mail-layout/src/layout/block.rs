@@ -4,10 +4,9 @@ use super::inline::{Paragraph, Run};
 use super::Flow;
 use crate::css::{Display, Length, Look};
 use crate::html::{Element, Node, NodeId};
-use crate::strip::Item;
 use crate::text::markers;
 use alloc::rc::Rc;
-use pdf_pages::{Color, Rect, Style};
+use pdf_pages::{Rect, Style};
 
 /// What padding and borders add to the width of a box.
 pub(super) fn sides(look: &Look, room: f32) -> f32 {
@@ -137,31 +136,5 @@ impl Flow<'_> {
             self.child(child, &run, &mut paragraph, x, width);
         }
         self.flush(&mut paragraph, x, width);
-    }
-
-    /// Draws the background behind the items from `start` on, and the borders over them.
-    pub(super) fn paint(&mut self, look: &Look, area: Rect, start: usize, shown: [bool; 4]) {
-        if look.hidden {
-            return;
-        }
-        if let Some(color) = look.background.filter(|_| area.height > 0.0) {
-            self.items.insert(start, Item::Rect(area, color));
-        }
-        for (at, border) in
-            look.border.iter().enumerate().filter(|(at, border)| shown[*at] && border.size() > 0.0)
-        {
-            let color: Color = border.color.unwrap_or(look.color);
-            let size = border.width;
-            let Rect { x, y, width, height } = area;
-            self.items.push(Item::Rect(
-                match at {
-                    0 => Rect { x, y, width, height: size },
-                    1 => Rect { x: x + width - size, y, width: size, height },
-                    2 => Rect { x, y: y + height - size, width, height: size },
-                    _ => Rect { x, y, width: size, height },
-                },
-                color,
-            ));
-        }
     }
 }

@@ -100,6 +100,12 @@ pub(crate) struct Look {
     pub margin: Sides<Length>,
     pub padding: Sides<Length>,
     pub border: Sides<Border>,
+    /// How round the corners are: upper left, upper right, lower right, lower left.
+    pub corners: [Length; 4],
+    /// What is inside ends at the border.
+    pub clipped: bool,
+    /// It may have no height.
+    pub flat: bool,
     pub width: Length,
     pub height: Length,
     pub most_width: Length,
@@ -163,6 +169,9 @@ impl Look {
             margin: [Length::Points(0.0); 4],
             padding: [Length::Points(0.0); 4],
             border: [Border::default(); 4],
+            corners: [Length::Points(0.0); 4],
+            clipped: false,
+            flat: false,
             width: Length::Auto,
             height: Length::Auto,
             most_width: Length::Auto,
@@ -181,6 +190,9 @@ impl Look {
             margin: page.margin,
             padding: page.padding,
             border: page.border,
+            corners: page.corners,
+            clipped: false,
+            flat: false,
             width: page.width,
             height: page.height,
             most_width: page.most_width,

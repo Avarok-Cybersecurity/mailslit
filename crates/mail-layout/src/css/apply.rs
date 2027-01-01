@@ -17,6 +17,10 @@ pub(crate) fn apply_all<'a>(
     for (name, value, _) in all {
         apply(look, around, name, value);
     }
+    // Lines that only the list of an inbox shows are often hidden this way.
+    if look.clipped && look.flat {
+        look.display = Display::None;
+    }
 }
 
 /// Applies one declaration. Those that are unknown or that make no sense change nothing.
@@ -71,8 +75,20 @@ pub(crate) fn apply(look: &mut Look, around: &Look, name: &str, value: &str) {
         "border-spacing" => {
             look.spacing = word.split(' ').next().and_then(|one| points(one, 12.0)).unwrap_or(1.5)
         }
+        "border-radius" => {
+            // Behind a slash stand radii for the other direction, which are not read.
+            let across = word.split('/').next().unwrap_or_default();
+            look.corners = sides(across, |part| length(part, look.size)).unwrap_or(look.corners)
+        }
+        "border-top-left-radius" => corner(look, 0, &word),
+        "border-top-right-radius" => corner(look, 1, &word),
+        "border-bottom-right-radius" => corner(look, 2, &word),
+        "border-bottom-left-radius" => corner(look, 3, &word),
+        "overflow" => look.clipped = matches!(word.as_str(), "hidden" | "clip" | "auto" | "scroll"),
         "width" => look.width = length(&word, look.size).unwrap_or(look.width),
         "height" => look.height = length(&word, look.size).unwrap_or(look.height),
+        "max-height" => look.flat = points(&word, look.size) == Some(0.0),
+        "opacity" => look.hidden |= word.parse() == Ok(0.0f32),
         "max-width" => look.most_width = length(&word, look.size).unwrap_or(Length::Auto),
         "margin" => {
             look.margin = sides(&word, |part| length(part, look.size)).unwrap_or(look.margin)
@@ -87,6 +103,11 @@ pub(crate) fn apply(look: &mut Look, around: &Look, name: &str, value: &str) {
         }
         _ => one_side(look, name, &word),
     }
+}
+
+fn corner(look: &mut Look, at: usize, word: &str) {
+    let radius = word.split_ascii_whitespace().next().and_then(|one| length(one, look.size));
+    look.corners[at] = radius.unwrap_or(look.corners[at]);
 }
 
 pub(super) fn align(word: &str) -> Option<Align> {

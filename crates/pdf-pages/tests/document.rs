@@ -1,6 +1,6 @@
 //! Files as a whole. What independent readers see in them is checked in CI.
 
-use pdf_pages::{About, Document, Family, Font, FontSource, Picture, Rect, Style};
+use pdf_pages::{About, Document, Family, Font, FontSource, Picture, Rect, Shape, Style};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -36,7 +36,8 @@ fn the_same_input_gives_the_same_bytes() {
         written(&mut document, "Plain text, \u{11b} and \u{416}");
         let picture = Picture::read(include_bytes!("data/rgba.png")).unwrap();
         let picture = document.add_picture(&picture);
-        document.picture(picture, Rect { x: 1.0, y: 1.0, width: 20.0, height: 20.0 });
+        let place = Rect { x: 1.0, y: 1.0, width: 20.0, height: 20.0 };
+        document.picture(picture, &Shape::new(place, [[4.0; 2]; 4]));
         document.link(
             Rect { x: 1.0, y: 1.0, width: 20.0, height: 20.0 },
             "https://example.org/\u{e9} (1)",
@@ -113,4 +114,16 @@ fn widths_follow_the_design() {
     };
     assert_eq!(width("iiii", Family::Mono, false), width("MMMM", Family::Mono, true));
     assert!(width("Mail", Family::Sans, false) < width("Mail", Family::Sans, true));
+}
+
+#[test]
+fn corners_that_are_too_round_become_smaller_together() {
+    let rect = Rect { x: 10.0, y: 10.0, width: 40.0, height: 20.0 };
+    let shape = Shape::new(rect, [[30.0; 2], [10.0; 2], [0.0; 2], [0.0; 2]]);
+    assert_eq!(shape.corners[0], [20.0, 20.0]);
+    assert!((shape.corners[1][0] - 20.0 / 3.0).abs() < 0.001);
+    let inner = shape.inner([5.0, 5.0, 5.0, 25.0]);
+    assert_eq!(inner.rect, Rect { x: 35.0, y: 15.0, width: 10.0, height: 10.0 });
+    assert_eq!(inner.corners[0], [0.0, 15.0]);
+    assert!(!Shape::new(rect, Default::default()).is_round());
 }

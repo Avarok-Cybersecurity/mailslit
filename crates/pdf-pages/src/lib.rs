@@ -17,6 +17,7 @@ mod fonts;
 mod image;
 mod object;
 mod pictures;
+mod shape;
 mod text;
 mod used;
 
@@ -25,4 +26,5 @@ pub use document::{About, Document, PictureId};
 pub use font::Font;
 pub use fonts::FontSource;
 pub use image::Picture;
+pub use shape::{Corners, Shape};
 pub use text::{Family, Glyph, Style};
