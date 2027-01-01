@@ -4,6 +4,8 @@ docs/COMPAT.md explains each of them. Cases in which extract-msg raises and this
 value need no entry. A test fails when an entry is no longer needed.
 """
 
+import sys
+
 OPTION = "extract-msg is told to ignore RTF that it cannot read; here the RTF is read"
 RAW = "bytes beyond ASCII in RTF are decoded; extract-msg copies them, which is not valid UTF-8"
 FLAGS = "detectedBodies of an attached message tells about that message"
@@ -21,6 +23,11 @@ MESSAGES = {
     ),
     "signed-065": DELAYED,
 }
+
+# The cases were recorded with Python 3.12. The header parser of an older one keeps the line break
+# before a value that starts on the next line, and extract-msg shows the same there.
+if sys.version_info < (3, 12):
+    MESSAGES["dates-headers-065"] = "Python's own header parser was different before 3.12"
 
 #: Groups of RTF cases: how many of them differ, and why.
 RTF = {

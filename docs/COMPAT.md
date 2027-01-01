@@ -82,6 +82,9 @@ With options that make extract-msg fall back to the plain text when RTF fails, t
 | `detectedBodies` of an attached message | always `NONE` | the bodies it has |
 | a signed mail with a part of an unknown type, opened with `delayAttachments` | an error first, later the signed part as one unopened attachment | the attachments inside |
 
+Headers are read by Python's `email` module in both packages. Its versions differ a little: before 3.12 it keeps the line
+break in front of a value that starts on the next line. Both packages show that.
+
 ## Errors
 
 Exceptions have the names and the hierarchy of `extract_msg.exceptions`. Errors that come out of other

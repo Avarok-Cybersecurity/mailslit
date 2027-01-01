@@ -75,7 +75,7 @@ jobs:
       # The library alone: cargo 1.82 needs to read neither the workspace nor its lock file.
       - run: |
           mkdir "$RUNNER_TEMP/library"
-          cp -rL crates/mailslit/src crates/mailslit/data "$RUNNER_TEMP/library/"
+          cp -rL crates/mailslit/src crates/mailslit/data crates/mailslit/README.md "$RUNNER_TEMP/library/"
           cd "$RUNNER_TEMP/library"
           printf '[package]\nname = "mailslit"\nversion = "0.1.0"\nedition = "2021"\nrust-version = "1.82"\n[features]\ncjk = []\n' > Cargo.toml
           cargo +1.82.0 build
