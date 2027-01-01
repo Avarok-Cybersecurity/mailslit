@@ -77,7 +77,7 @@ mainSelector = "main"
 cloudflareWebAnalytics = true
 
 [llms]
-summary = "mailslit reads Outlook .msg files in Python and Rust: people, dates, plain, HTML and RTF bodies, HTML out of RTF, attachments and embedded messages. The Python package has the reading API of extract-msg 0.60.2 and gives the same values; it does not save to other formats. MIT OR Apache-2.0, no unsafe, no other Python packages."
+summary = "mailslit reads Outlook .msg files in Python and Rust: people, dates, plain, HTML and RTF bodies, HTML out of RTF, attachments, embedded messages, contacts, tasks and meetings. It saves them as PDF, HTML, text or .msg, without a browser or another program. The Python package has the API of extract-msg 0.60.2 and gives the same values. MIT OR Apache-2.0, no unsafe, no other Python packages."
 
 [[llms.sections]]
 title = "Project"
