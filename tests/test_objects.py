@@ -10,7 +10,7 @@ import mailslit
 from mailslit.attachments import custom_att_handler as handlers
 from mailslit.enums import AttachmentType, ErrorBehavior, InsecureFeatures, ODTCf, ODTPersist1
 
-from mkmsg import build
+from cases import build
 
 DIB = "00000316-0000-0000-C000-000000000046"
 SIZE = (2540).to_bytes(4, "little") + (1270).to_bytes(4, "little")

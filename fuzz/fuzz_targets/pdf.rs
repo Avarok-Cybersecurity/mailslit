@@ -2,7 +2,7 @@
 //! Pictures and fonts of strangers, put into a document.
 
 use libfuzzer_sys::fuzz_target;
-use pdf_pages::{About, Document, Font, FontSource, Picture, Rect, Style};
+use pdf_pages::{About, Document, Font, FontSource, Picture, Rect, Shape, Style};
 
 struct One(Vec<u8>);
 
@@ -23,7 +23,8 @@ fuzz_target!(|data: &[u8]| {
         .filter(|picture| picture.width as u64 * picture.height as u64 <= 1 << 20)
     {
         let picture = document.add_picture(&picture);
-        document.picture(picture, Rect { x: 0.0, y: 0.0, width: 9.0, height: 9.0 });
+        let place = Rect { x: 0.0, y: 0.0, width: 9.0, height: 9.0 };
+        document.picture(picture, &Shape::new(place, [[3.0; 2]; 4]));
     }
     let glyphs = document.glyphs("AB\u{1f600}\u{416}", Style::default(), true);
     document.text(0.0, 50.0, 10.0, [0, 0, 0], &glyphs);
