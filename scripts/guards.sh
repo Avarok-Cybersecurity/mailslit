@@ -11,7 +11,7 @@ while IFS= read -r file; do
   [ "$lines" -le "$limit" ] || fail "${file} has ${lines} lines (limit ${limit})"
 done < <(git ls-files '*.rs' '*.mjs' '*.sh' '*.py' '*.pyi' '*.yml' '*.md' ':!:CHANGELOG.md' ':!:docs/spec/cases/*')
 
-for lib in crates/mailslit/src/lib.rs crates/mailslit-py/src/lib.rs; do
+for lib in crates/*/src/lib.rs; do
   grep -q '^#!\[forbid(unsafe_code)\]' "$lib" || fail "${lib} does not forbid unsafe code"
 done
 if git grep -n -E '\bunsafe\b' -- 'crates/*.rs' | grep -v 'forbid(unsafe_code)'; then

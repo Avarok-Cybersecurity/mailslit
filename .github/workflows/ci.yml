@@ -81,7 +81,8 @@ jobs:
           cargo +1.82.0 build
           cargo +1.82.0 build --features cjk
       - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit --no-default-features
-      - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit
+      - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit -p pdf-pages
+      - run: cargo build --locked --target wasm32-unknown-unknown -p pdf-pages
       - run: node scripts/wasm/check.mjs
 
   python:
@@ -110,13 +111,36 @@ jobs:
           ours/bin/python -I "$GITHUB_WORKSPACE/compat/dump.py" mailslit mails ours.jsonl
           python "$GITHUB_WORKSPACE/compat/compare.py" theirs.jsonl ours.jsonl
 
+  # The PDF writer, seen by programs that have nothing to do with it. None of them is shipped.
+  pdf:
+    name: PDF files in independent readers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -qy qpdf poppler-utils mupdf-tools fonts-dejavu fonts-liberation fonts-noto-cjk fonts-noto-color-emoji
+      - run: pip install pypdf==7.4.2 pypdfium2==5.16.1 pillow==13.0.0 fonttools==4.69.1
+      - run: python scripts/gen-letters.py --check
+      - run: |
+          sampler() { cargo run -q --release --locked -p pdf-pages --example sampler -- "$@"; }
+          sampler none.pdf > lines.txt
+          fonts=(/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf)
+          sampler fonts.pdf "${fonts[@]}" > /dev/null
+          python compat/pdf_readers.py --text lines.txt none.pdf
+          python compat/pdf_readers.py --text lines.txt fonts.pdf
+          python compat/pdf_widths.py /usr/share/fonts/truetype/liberation fonts.pdf
+
   fuzz:
     name: fuzz ${{ matrix.target }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        target: [message, rtf]
+        target: [message, rtf, pdf]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable

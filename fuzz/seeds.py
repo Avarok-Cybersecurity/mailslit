@@ -1,4 +1,4 @@
-"""Writes the cases of docs/spec/cases as a starting corpus for both fuzz targets.
+"""Writes the cases of docs/spec/cases as a starting corpus for the fuzz targets.
 
 python3 fuzz/seeds.py    (writes fuzz/corpus/, which is not committed)
 """
@@ -31,6 +31,8 @@ def main():
         rtf = case["rtf"].encode("latin-1")
         write("rtf", case["id"], rtf)
         write("rtf", case["id"] + "-packed", wrap_rtf(rtf, "lzfu"))
+    for path in (ROOT / "crates" / "pdf-pages" / "tests" / "data").iterdir():
+        write("pdf", path.name, path.read_bytes())
 
 
 if __name__ == "__main__":

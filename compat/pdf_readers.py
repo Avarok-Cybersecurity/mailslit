@@ -1,0 +1,84 @@
+"""Opens PDF files with independent readers: qpdf, Poppler, MuPDF, PDFium and pypdf.
+
+    python pdf_readers.py [--text FILE] PDF...
+
+Each reader has to find no fault and has to draw something on every page that holds text. With
+--text, each line of that file has to be in the text that the readers give for the first document.
+"""
+
+import argparse
+import logging
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unicodedata
+
+import pypdf
+import pypdfium2
+
+
+def run(*command):
+    done = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+    return done.returncode, done.stdout, done.stderr.strip()
+
+
+def faults(path):
+    """What the programs complain about, one line each."""
+    for command in (["qpdf", "--check", path], ["pdfinfo", path], ["pdftotext", path, "-"]):
+        code, _, complaint = run(*command)
+        if code or complaint:
+            yield f"{command[0]}: {code} {complaint[:200]}"
+    with tempfile.TemporaryDirectory() as directory:
+        code, _, complaint = run("mutool", "draw", "-r", "40", "-o", f"{directory}/%d.png", path)
+        if code or "error" in complaint or "warning" in complaint:
+            yield f"mutool: {code} {complaint[:200]}"
+    document = pypdfium2.PdfDocument(path)
+    for number, page in enumerate(document):
+        if (
+            page.get_textpage().count_chars()
+            and page.render(scale=0.5).to_pil().getextrema() == ((255, 255),) * 3
+        ):
+            yield f"PDFium: page {number + 1} is empty"
+
+
+def texts(path):
+    yield "Poppler", run("pdftotext", "-layout", path, "-")[1]
+    yield "MuPDF", run("mutool", "draw", "-F", "txt", path)[1]
+    document = pypdfium2.PdfDocument(path)
+    yield "PDFium", "\n".join(page.get_textpage().get_text_range() for page in document)
+    yield (
+        "pypdf",
+        "\n".join(page.extract_text() for page in pypdf.PdfReader(path, strict=True).pages),
+    )
+
+
+def simple(text):
+    """Without spaces and marks of direction, and with letters and their accents in one form."""
+    text = unicodedata.normalize("NFC", text)
+    return "".join(c for c in text if not c.isspace() and unicodedata.category(c) != "Cf")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--text", type=pathlib.Path)
+    parser.add_argument("files", nargs="+")
+    arguments = parser.parse_args()
+    complaints = []
+    logging.getLogger("pypdf").setLevel(logging.ERROR)
+    for path in arguments.files:
+        complaints += [f"{pathlib.Path(path).name}: {fault}" for fault in faults(path)]
+    if arguments.text:
+        lines = arguments.text.read_text("utf-8").splitlines()
+        for reader, text in texts(arguments.files[0]):
+            found = simple(text)
+            missing = [line for line in lines if simple(line) not in found]
+            print(f"{reader}: {len(lines) - len(missing)} of {len(lines)} lines found")
+            complaints += [f"{reader} does not find {line!r}" for line in missing]
+    print("\n".join(complaints[:40]))
+    print(f"{len(arguments.files)} files, {len(complaints)} faults")
+    sys.exit(1 if complaints else 0)
+
+
+if __name__ == "__main__":
+    main()

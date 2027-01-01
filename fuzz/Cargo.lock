@@ -79,7 +79,12 @@ version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
  "mailslit",
+ "pdf-pages",
 ]
+
+[[package]]
+name = "pdf-pages"
+version = "0.0.0"
 
 [[package]]
 name = "r-efi"

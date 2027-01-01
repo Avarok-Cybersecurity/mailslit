@@ -56,6 +56,10 @@ extend-exclude = ["docs/spec"]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["N"]
 
+[tool.ruff.lint.per-file-ignores]
+# It writes long lines of Rust.
+"scripts/gen-letters.py" = ["E501"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["mailslit"]
 known-local-folder = ["cases", "conftest", "differences", "mkmsg", "mkcfb"]
