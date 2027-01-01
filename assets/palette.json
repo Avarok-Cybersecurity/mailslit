@@ -1,0 +1,9 @@
+{
+  "name": "mailslit",
+  "accent": { "light": "#9d174d", "dark": "#ff9ec4" },
+  "brand": { "light": "#115e59", "dark": "#7ee8d4" },
+  "mark": {
+    "light": { "envelope": "#9d174d", "blade": "#115e59" },
+    "dark": { "envelope": "#ff9ec4", "blade": "#7ee8d4" }
+  }
+}

@@ -1,0 +1,13 @@
+target/
+site-dist/
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.so
+*.pyd
+.pytest_cache/
+fuzz/corpus/
+fuzz/artifacts/
+fuzz/coverage/
+corpus/

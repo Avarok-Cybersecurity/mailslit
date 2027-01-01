@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="mailslit">
+  <title>mailslit</title>
+  <mask id="fold"><rect width="64" height="64" fill="#fff"/><path d="M13 34.5 L32 47.5 L51 34.5" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></mask>
+  <path d="M5 27 H59 V53 A4 4 0 0 1 55 57 H9 A4 4 0 0 1 5 53 Z" fill="#ff9ec4" mask="url(#fold)"/>
+  <path d="M5 22.5 L5 17.5 L50 6.5 L51.6 12 Z" fill="#ff9ec4"/>
+  <path d="M36 21 L62 14.5 L62 20 L42 24 Z" fill="#7ee8d4"/>
+</svg>
