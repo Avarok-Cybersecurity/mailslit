@@ -2,7 +2,7 @@
 
 use super::inline::{Paragraph, Run};
 use super::Flow;
-use crate::css::{Display, Length, Look};
+use crate::css::{Align, Display, Length, Look};
 use crate::html::{Element, Node, NodeId};
 use crate::text::markers;
 use alloc::rc::Rc;
@@ -14,6 +14,23 @@ pub(super) fn sides(look: &Look, room: f32) -> f32 {
         .into_iter()
         .map(|at| look.padding[at].or_zero(room).max(0.0) + look.border[at].size())
         .sum()
+}
+
+/// The space on the left of something that is so wide.
+pub(super) fn left(look: &Look, room: f32, outer: f32) -> f32 {
+    let margins = look.margin.map(|margin| margin.or_zero(room));
+    let free = (room - outer - margins[1] - margins[3]).max(0.0);
+    let place = match (look.margin[3], look.margin[1]) {
+        (Length::Auto, Length::Auto) => Align::Center,
+        (Length::Auto, _) => Align::Right,
+        _ => look.placed,
+    };
+    let part = match place {
+        Align::Center => 0.5,
+        Align::Right => 1.0,
+        _ => 0.0,
+    };
+    margins[3] + free * part
 }
 
 impl Flow<'_> {
@@ -35,7 +52,11 @@ impl Flow<'_> {
             Display::Inline | Display::InlineBlock => self.inline(node, run, paragraph, x, width),
             _ => {
                 self.flush(paragraph, x, width);
-                self.block(node, x, width);
+                if self.html.element(node).is_some_and(|element| element.name == "img") {
+                    self.block_picture(node, run, x, width);
+                } else {
+                    self.block(node, x, width);
+                }
             }
         }
     }
@@ -54,11 +75,7 @@ impl Flow<'_> {
         let free = room - margins[1] - margins[3];
         let most = look.most_width.resolve(room).map_or(f32::MAX, |most| most + sides);
         let outer = look.width.resolve(room).map_or(free, |width| width + sides).min(most).max(1.0);
-        let left = match (look.margin[3], look.margin[1]) {
-            (Length::Auto, Length::Auto) => ((room - outer) / 2.0).max(0.0),
-            (Length::Auto, _) => (room - outer - margins[1]).max(0.0),
-            _ => margins[3],
-        };
+        let left = left(&look, room, outer);
         if element.name == "ol" || element.name == "ul" {
             let start = element.attribute("start").and_then(|start| start.trim().parse().ok());
             self.numbers.push(start.unwrap_or(1));

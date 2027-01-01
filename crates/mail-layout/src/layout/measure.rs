@@ -45,9 +45,14 @@ impl Flow<'_> {
         };
         let look = Rc::clone(&self.looks[node]);
         let run = Run { look: Rc::clone(&look), ..run.clone() };
+        let picture = element.name == "img" && look.display != Display::None;
+        let alone = picture && !matches!(look.display, Display::Inline | Display::InlineBlock);
+        if alone {
+            self.end(paragraph, widths);
+        }
         match look.display {
             Display::None => {}
-            Display::Inline => match element.name.as_str() {
+            _ if picture || look.display == Display::Inline => match element.name.as_str() {
                 "br" => paragraph.add_break(&run),
                 "img" => match self.picture(node, self.page) {
                     Some(Seen::Picture(shown)) => {
@@ -82,6 +87,9 @@ impl Flow<'_> {
                 *widths = (widths.0.max(inner.0), widths.1.max(inner.1));
             }
         }
+        if alone {
+            self.end(paragraph, widths);
+        }
     }
 
     /// The widths of an element with its borders, its padding and its margins.
@@ -92,12 +100,19 @@ impl Flow<'_> {
             Display::Table => self.table_widths(node),
             _ => self.content_widths(node),
         };
-        match look.width {
+        let (least, most) = match look.width {
             Length::Points(width) if look.display == Display::Table => {
                 (least.max(width), least.max(width))
             }
             Length::Points(width) => (width + more, width + more),
             _ => (least + more, most + more),
+        };
+        match look.most_width {
+            Length::Points(limit) => {
+                let limit = if look.display == Display::Table { limit } else { limit + more };
+                (least, most.min(limit).max(least))
+            }
+            _ => (least, most),
         }
     }
 

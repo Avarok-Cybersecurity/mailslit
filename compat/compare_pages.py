@@ -4,7 +4,7 @@
 
 The two are not meant to be equal: wkhtmltopdf is a browser, mailslit has a small layout of its
 own. This counts how far they are apart. It fails when mailslit cannot draw a mail that the other
-one draws.
+one draws, or when letters are missing in a mail that is not named here.
 """
 
 import collections
@@ -19,6 +19,12 @@ from PIL import Image
 
 WIDTH = 620
 SHOWN_PAGES = 3
+#: Mails in which letters are missing, and why.
+OTHER_LETTERS = {
+    "HTMLBodyBinary_CP1251.msg": "wkhtmltopdf reads another code page than the mail has",
+    "tst_unicode.msg": "text in the code page that the RTF names",
+    "attachment_msg_inlineImg.msg": "an arrow of the font Wingdings, which is a letter without it",
+}
 
 
 def words_of(page):
@@ -115,6 +121,11 @@ def main(theirs, ours, pictures):
         )
         side_by_side(theirs / f"{mail}.pdf", ours / f"{mail}.pdf", pictures / f"{mail}.png")
     (pictures / "rows.json").write_text(json.dumps(rows, indent=1))
+    faults += [
+        f"{row['mail']}: {row['missing']} letters are missing"
+        for row in rows
+        if row.get("missing") and not row["mail"].endswith(tuple(OTHER_LETTERS))
+    ]
     return report(rows, faults)
 
 

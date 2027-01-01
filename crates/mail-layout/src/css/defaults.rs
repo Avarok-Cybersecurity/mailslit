@@ -67,7 +67,7 @@ pub(crate) fn defaults(look: &mut Look, around: &Look, name: &str) {
             look.size = around.size / 1.2;
             apply(look, around, "vertical-align", if name == "sub" { "sub" } else { "super" });
         }
-        "center" => look.align = Align::Center,
+        "center" => (look.align, look.blocks) = (Align::Center, Align::Center),
         "mark" => look.background = Some([255, 255, 0]),
         "th" => {
             look.font.bold = true;
@@ -76,6 +76,7 @@ pub(crate) fn defaults(look: &mut Look, around: &Look, name: &str) {
         "table" => {
             // Old pages rely on tables that do not take the alignment of what is around them.
             look.align = if around.align == Align::Justify { Align::Justify } else { Align::Left };
+            look.blocks = Align::Left;
             (look.indent, look.cell_padding, look.cell_border) = (0.0, None, false);
             (look.collapse, look.spacing) = (false, 1.5);
         }
@@ -117,7 +118,11 @@ pub(crate) fn presentation(look: &mut Look, around: &Look, element: &Element) {
                     _ => {}
                 }
             }
-            ("align", _) => look.align = align(&value.to_ascii_lowercase()).unwrap_or(look.align),
+            ("align", _) => {
+                if let Some(wanted) = align(&value.to_ascii_lowercase()) {
+                    (look.align, look.blocks) = (wanted, wanted);
+                }
+            }
             ("valign", _) => apply(look, around, "vertical-align", value),
             ("bgcolor", _) => look.background = color(value).unwrap_or(look.background),
             ("color", "font" | "basefont") | ("text", "body") => {

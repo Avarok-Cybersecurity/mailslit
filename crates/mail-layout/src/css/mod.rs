@@ -12,7 +12,7 @@ mod values;
 pub(crate) use apply::apply_all;
 pub(crate) use defaults::{defaults, presentation};
 pub(crate) use sheet::Sheet;
-pub(crate) use values::Length;
+pub(crate) use values::{Length, Marker, Signs};
 
 use alloc::string::String;
 use pdf_pages::{Color, Style};
@@ -79,6 +79,8 @@ pub(crate) struct Look {
     pub color: Color,
     pub line: LineHeight,
     pub align: Align,
+    /// Where the blocks inside stand: `align` moves them too, and `text-align` only the lines.
+    pub blocks: Align,
     pub indent: f32,
     pub underline: bool,
     pub strike: bool,
@@ -95,6 +97,8 @@ pub(crate) struct Look {
     pub spacing: f32,
     pub shift: f32,
     // Only for the element itself.
+    /// Where it stands, by what the element around it says about blocks.
+    pub placed: Align,
     pub display: Display,
     pub background: Option<Color>,
     pub margin: Sides<Length>,
@@ -122,25 +126,6 @@ pub(crate) enum LineHeight {
     Points(f32),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Signs {
-    Symbol,
-    Wingdings,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Marker {
-    None,
-    Disc,
-    Circle,
-    Square,
-    Decimal,
-    LowerAlpha,
-    UpperAlpha,
-    LowerRoman,
-    UpperRoman,
-}
-
 impl Look {
     /// What the page begins with.
     pub fn page() -> Self {
@@ -150,6 +135,8 @@ impl Look {
             color: [0; 3],
             line: LineHeight::Normal,
             align: Align::Left,
+            blocks: Align::Left,
+            placed: Align::Left,
             indent: 0.0,
             underline: false,
             strike: false,
@@ -185,6 +172,7 @@ impl Look {
     pub fn inherit(&self) -> Self {
         let page = Look::page();
         Look {
+            placed: self.blocks,
             display: page.display,
             background: None,
             margin: page.margin,

@@ -56,7 +56,12 @@ pub(crate) fn apply(look: &mut Look, around: &Look, name: &str, value: &str) {
             look.strike = word.contains("line-through");
         }
         "text-transform" => look.uppercase = word == "uppercase",
-        "text-align" => look.align = align(&word).unwrap_or(look.align),
+        "text-align" => {
+            if let Some(wanted) = align(&word) {
+                let moves = word.starts_with("-webkit-");
+                (look.align, look.blocks) = (wanted, if moves { wanted } else { Align::Left });
+            }
+        }
         "text-indent" => look.indent = points(&word, look.size).unwrap_or(look.indent),
         "line-height" => look.line = line_height(&word, look.size).unwrap_or(look.line),
         "white-space" => {

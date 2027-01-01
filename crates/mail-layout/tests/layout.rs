@@ -189,3 +189,45 @@ fn hostile_mails_take_no_time() {
         println!("case {at}: {:?}, {} pages", start.elapsed(), pages(&pdf));
     }
 }
+
+/// From left to right: where every picture begins, and how high it stands.
+fn places(html: &str) -> Vec<(i32, i32)> {
+    let place = |item: &Item| match item {
+        Item::Picture(shape, _) => Some((shape.rect.x.round() as i32, shape.rect.y.round() as i32)),
+        _ => None,
+    };
+    strip(html).items.iter().filter_map(place).collect()
+}
+
+#[test]
+fn pictures_that_are_blocks_stand_alone() {
+    let picture = |style: &str| format!("<img src='cid:logo' width=40 height=40 style='{style}'>");
+    // The picture is 30 points wide and high, the page 500 wide.
+    let block = picture("display:block");
+    assert_eq!(places(&format!("{block}{block}")), [(0, 0), (0, 30)]);
+    assert_eq!(places(&picture("display:block;margin:0 auto")), [(235, 0)]);
+    assert_eq!(places(&picture("display:block;margin-left:auto")), [(470, 0)]);
+    assert_eq!(places(&format!("<div style='text-align:center'>{block}</div>")), [(0, 0)]);
+    assert_eq!(places(&format!("<div align=center>{block}</div>")), [(235, 0)]);
+    let cell = format!("<table cellpadding=0 cellspacing=0><tr><td>{block}<td>{block}</table>");
+    assert_eq!(places(&cell), [(0, 0), (30, 0)]);
+    assert_eq!(seen("a<img alt='Poster' width=90 style='display:block'>b"), "a|Poster|b");
+}
+
+#[test]
+fn align_moves_blocks_and_text_align_does_not() {
+    let box_ = "<table width=100 cellpadding=0 cellspacing=0><tr><td>x</table>";
+    let at = |html: &str| texts(&strip(html))[0].1.x.round();
+    for (outer, left) in [
+        ("<div align=center>", 212.0),
+        ("<center>", 212.0),
+        ("<div align=right>", 425.0),
+        ("<div style='text-align:center'>", 0.0),
+        ("<div align=center><div style='text-align:left'>", 0.0),
+        ("<table width=100%><tr><td align=center style='padding:0'>", 212.0),
+        // A limit inside counts for the width of what is around it: here 200 points.
+        ("<center><table cellpadding=0 cellspacing=0><tr><td><div style='max-width:200pt'>many words and many more words in a text that is longer than the limit</div>", 150.0),
+    ] {
+        assert!((at(&format!("{outer}{box_}")) - left).abs() <= 2.0, "{outer}");
+    }
+}

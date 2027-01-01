@@ -3,7 +3,7 @@
 use super::edge::shape;
 use super::picture::Seen;
 use super::Flow;
-use crate::css::{Display, Look};
+use crate::css::{Align, Display, Look};
 use crate::html::{Node, NodeId};
 use crate::strip::Item;
 use crate::text::signs;
@@ -165,6 +165,23 @@ impl Flow<'_> {
             }
             _ => {}
         }
+    }
+
+    /// A picture that stands alone. It is the only thing in its line, which is no higher than it.
+    pub(super) fn block_picture(&mut self, node: NodeId, run: &Run, x: f32, room: f32) {
+        let mut look = (*self.looks[node]).clone();
+        let margins = look.margin.map(|margin| margin.or_zero(room));
+        let width = match self.picture(node, room) {
+            Some(Seen::Picture(shown)) => shown.width,
+            _ => room,
+        };
+        let left = super::block::left(&look, room, width);
+        (look.size, look.align, look.indent) = (0.0, Align::Left, 0.0);
+        let mut line = Paragraph::new(Rc::new(look));
+        self.inline(node, run, &mut line, x, room);
+        self.margin(margins[0]);
+        self.flush(&mut line, x + left, room - left);
+        self.margin(margins[2]);
     }
 
     /// A box within a line, as wide as its content needs.

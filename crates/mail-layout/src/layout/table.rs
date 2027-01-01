@@ -1,6 +1,6 @@
 //! Tables: how wide and how high the cells are.
 
-use super::block::sides;
+use super::block::{left, sides};
 use super::columns::{spread, widths, Column};
 use super::grid::{Cell, Grid};
 use super::Flow;
@@ -78,11 +78,7 @@ impl Flow<'_> {
         let free = room - margins[1] - margins[3];
         let limit = look.most_width.resolve(room).unwrap_or(f32::MAX);
         let outer = look.width.resolve(room).unwrap_or(most.min(free)).min(limit).max(least);
-        let left = match (look.margin[3], look.margin[1]) {
-            (Length::Auto, Length::Auto) => ((room - outer) / 2.0).max(0.0),
-            (Length::Auto, _) => (room - outer).max(0.0),
-            _ => margins[3],
-        };
+        let left = left(&look, room, outer);
         for &caption in &grid.captions {
             self.block(caption, x + left, outer);
         }

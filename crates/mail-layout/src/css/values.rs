@@ -137,3 +137,22 @@ fn rgb(inner: &str) -> Option<Option<Color>> {
         color.map(|part| (part.clamp(0.0, 255.0) * cover + 255.0 * (1.0 - cover) + 0.5) as u8),
     ))
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Signs {
+    Symbol,
+    Wingdings,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Marker {
+    None,
+    Disc,
+    Circle,
+    Square,
+    Decimal,
+    LowerAlpha,
+    UpperAlpha,
+    LowerRoman,
+    UpperRoman,
+}
