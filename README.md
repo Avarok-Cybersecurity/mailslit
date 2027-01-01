@@ -18,7 +18,7 @@ inside messages, named properties. MIT OR Apache-2.0, no `unsafe`, no other Pyth
 [![python](https://img.shields.io/badge/python-%3E%3D3.9-3776AB?style=flat-square)](#compatibility)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](#license)
 [![dependencies](https://img.shields.io/badge/dependencies-4%20compiled%20in%20(extract--msg%2021)-115e59?style=flat-square)](docs/DEPENDENCIES.md)
-[![recorded cases](https://img.shields.io/badge/622%20recorded%20messages%2C%2027%20named%20differences-suite%20passing-9d174d?style=flat-square)](docs/design/04-proof.md)
+[![recorded cases](https://img.shields.io/badge/622%20recorded%20messages%2C%2027%20named%20differences-replayed%20in%20CI-9d174d?style=flat-square)](docs/design/04-proof.md)
 [![speed](https://img.shields.io/badge/real%20mails-279%C3%97%20faster%20than%20extract--msg-115e59?style=flat-square)](#benchmarks)
 
 [Quick start](#quick-start) · [Migrating from extract-msg](#migrating-from-extract-msg) · [Benchmarks](#benchmarks) ·
