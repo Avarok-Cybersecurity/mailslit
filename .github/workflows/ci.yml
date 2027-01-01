@@ -81,8 +81,8 @@ jobs:
           cargo +1.82.0 build
           cargo +1.82.0 build --features cjk
       - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit --no-default-features
-      - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit -p pdf-pages
-      - run: cargo build --locked --target wasm32-unknown-unknown -p pdf-pages
+      - run: cargo build --locked --target thumbv7em-none-eabihf -p mailslit -p mail-layout
+      - run: cargo build --locked --target wasm32-unknown-unknown -p mail-layout
       - run: node scripts/wasm/check.mjs
 
   python:
@@ -125,11 +125,13 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -qy qpdf poppler-utils mupdf-tools fonts-dejavu fonts-liberation fonts-noto-cjk fonts-noto-color-emoji
       - run: pip install pypdf==7.4.2 pypdfium2==5.16.1 pillow==13.0.0 fonttools==4.69.1
       - run: python scripts/gen-letters.py --check
+      - run: python scripts/gen-html-names.py --check
       - run: |
           sampler() { cargo run -q --release --locked -p pdf-pages --example sampler -- "$@"; }
           sampler none.pdf > lines.txt
           fonts=(/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf)
           sampler fonts.pdf "${fonts[@]}" > /dev/null
+          python compat/pdf_styles.py none.pdf
           python compat/pdf_readers.py --text lines.txt none.pdf
           python compat/pdf_readers.py --text lines.txt fonts.pdf
           python compat/pdf_widths.py /usr/share/fonts/truetype/liberation fonts.pdf
@@ -140,7 +142,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [message, rtf, pdf]
+        target: [message, rtf, pdf, html]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable

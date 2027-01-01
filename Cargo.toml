@@ -1,6 +1,6 @@
 [workspace]
-members = ["crates/mailslit", "crates/mailslit-py", "crates/pdf-pages"]
-default-members = ["crates/mailslit", "crates/pdf-pages"]
+members = ["crates/mailslit", "crates/mailslit-py", "crates/pdf-pages", "crates/mail-layout"]
+default-members = ["crates/mailslit", "crates/pdf-pages", "crates/mail-layout"]
 resolver = "2"
 
 [workspace.package]

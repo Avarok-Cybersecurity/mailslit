@@ -62,15 +62,23 @@ def simple(text):
     return "".join(c for c in text if not c.isspace() and unicodedata.category(c) != "Cf")
 
 
-def finds(text, line):
-    """Some readers give what runs from right to left in the order in which it stands on the page:
-    the words, the letters, or only the two letters that Arabic draws as one sign (lam and alef)."""
-    if any(unicodedata.bidirectional(c) in ("R", "AL") for c in line):
-        pair = re.compile("\u0644\u0627|\u0627\u0644")
-        text = pair.sub("&", text)
-        words = [pair.sub("&", simple(word)) for word in re.sub(r"[()]", "", line).split()]
-        return all(word in text or word[::-1] in text for word in words)
-    return simple(line) in text
+# Arabic draws lam and alef as one sign; readers disagree on which of the two they name first.
+PAIR = re.compile("\u0644\u0627|\u0627\u0644")
+
+
+def orders(reader, line):
+    """The orders in which a reader may give a line: as it is read, and, if it runs from right to
+    left, as it stands on the page. pypdf turns the letters of each word, but not the words."""
+    if not any(unicodedata.bidirectional(c) in ("R", "AL") for c in line):
+        return {simple(line)}
+    words = [PAIR.sub("&", simple(word)) for word in re.sub(r"[()]", "", line).split()]
+    logical = "".join(words)
+    return {logical, "".join(reversed(words)) if reader == "pypdf" else logical[::-1]}
+
+
+def finds(reader, text, line):
+    bare = PAIR.sub("&", re.sub(r"[()]", "", text))
+    return any(order in text or order in bare for order in orders(reader, line))
 
 
 def main():
@@ -86,7 +94,7 @@ def main():
         lines = arguments.text.read_text("utf-8").splitlines()
         for reader, text in texts(arguments.files[0]):
             found = simple(text)
-            missing = [line for line in lines if not finds(found, line)]
+            missing = [line for line in lines if not finds(reader, found, line)]
             print(f"{reader}: {len(lines) - len(missing)} of {len(lines)} lines found")
             complaints += [f"{reader} does not find {line!r}" for line in missing]
     print("\n".join(complaints[:40]))

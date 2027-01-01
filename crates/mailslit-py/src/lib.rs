@@ -3,6 +3,8 @@
 #![forbid(unsafe_code)]
 
 mod file;
+mod fonts;
+mod pdf;
 mod text;
 
 use mailslit::Error;
@@ -28,6 +30,8 @@ fn raise(py: Python<'_>, error: Error) -> PyErr {
 mod _mailslit {
     #[pymodule_export]
     use super::file::{File, Properties};
+    #[pymodule_export]
+    use super::pdf::html_to_pdf;
     #[pymodule_export]
     use super::text::{
         addressees, decode, header_field, html_from_text, rtf_unpack, rtf_unwrap, sender,

@@ -15,6 +15,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
+name = "mail-layout"
+version = "0.0.0"
+dependencies = [
+ "pdf-pages",
+]
+
+[[package]]
 name = "mailslit"
 version = "0.1.0"
 
@@ -22,6 +29,7 @@ version = "0.1.0"
 name = "mailslit-py"
 version = "0.1.0"
 dependencies = [
+ "mail-layout",
  "mailslit",
  "pyo3",
 ]

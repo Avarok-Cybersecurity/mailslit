@@ -57,8 +57,9 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["N"]
 
 [tool.ruff.lint.per-file-ignores]
-# It writes long lines of Rust.
+# They write long lines of Rust.
 "scripts/gen-letters.py" = ["E501"]
+"scripts/gen-html-names.py" = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["mailslit"]

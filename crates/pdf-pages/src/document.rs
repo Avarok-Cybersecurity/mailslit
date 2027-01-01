@@ -122,6 +122,11 @@ impl Document {
         }
     }
 
+    /// The characters that were drawn as empty boxes, because no font had them.
+    pub fn missing(&self) -> Vec<char> {
+        self.used.missing()
+    }
+
     /// The file.
     pub fn finish(mut self, about: &About) -> Vec<u8> {
         self.close_page();

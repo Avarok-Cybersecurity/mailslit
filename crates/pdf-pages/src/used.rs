@@ -59,6 +59,16 @@ impl Used {
         (at as u32 / 256, at as u32 % 256)
     }
 
+    /// The characters that got an empty box.
+    pub fn missing(&self) -> Vec<char> {
+        let missing = |drawing: &Drawing| matches!(drawing, Drawing::Missing { .. });
+        self.drawn
+            .iter()
+            .filter(|(drawing, ..)| missing(drawing))
+            .map(|(_, text, _)| text.0)
+            .collect()
+    }
+
     /// Writes the fonts and gives the entries of the `/Font` dictionary.
     pub fn write(&self, objects: &mut Objects, fonts: &Fonts) -> String {
         let mut list = String::new();

@@ -70,6 +70,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "mail-layout"
+version = "0.0.0"
+dependencies = [
+ "pdf-pages",
+]
+
+[[package]]
 name = "mailslit"
 version = "0.1.0"
 
@@ -78,6 +85,7 @@ name = "mailslit-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
+ "mail-layout",
  "mailslit",
  "pdf-pages",
 ]

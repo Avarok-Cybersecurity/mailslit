@@ -1,0 +1,16 @@
+[package]
+name = "mail-layout"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+description = "Sets mails in HTML on the pages of a PDF file, without a browser, a network or scripts. No unsafe, no_std, runs in WebAssembly."
+
+[dependencies]
+pdf-pages = { path = "../pdf-pages" }
+
+[lints]
+workspace = true
