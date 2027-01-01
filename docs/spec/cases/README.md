@@ -28,6 +28,8 @@ Run by `tools/runcase.py`, which compares (`runcase.py MODULE FILE...`) or recor
 `before`: files that exist at the start. `calls`: `[attribute path]` reads, `[path, {keywords}, positional...]` calls. Arguments: `{"Path": ...}`, `{"ZipFile": name, "mode": ...}`,
 `{"BytesIO": 1}`. `expect.returns` has one value per call, then the content of each `BytesIO`. `expect.files` is every file afterwards; a name
 with `/` at the end is an empty folder.
+- Without `recipe` the calls go to a new `OleWriter(**options)`. `{"b64": ...}` is a bytes argument, `{"Msg": recipe}` an opened message. With `"entries": true` a written
+  compound file also has `entries`: path (empty for the root) to class id, state bits, creation and modification time.
 - `$CWD` stands for the directory of the case, also inside files. Files outside of it begin with `$CWD/../../`.
 - Files and bytes: text; `{"b64"}`; `{"len", "sha256"}` from 4000 bytes on; `{"zip": [[name, content], ...]}` in order; `{"cfb": {stream: content}}` for compound files.
 - `{"tuple": [...]}`, `{"list"}`, `{"dict": [[key, value], ...]}`, `{"enum"}`, `{"flags", "value"}`, `{"datetime"}`, `{"timedelta": seconds}`; `{"object": class, attribute: value, ...}` for structures.
@@ -41,5 +43,27 @@ with `/` at the end is an empty folder.
 | `format-text` | header lines, `message.txt`, `header.txt`, JSON |
 | `format-html`, `format-prepared`, `format-rtf` | injection of the header block; prepared HTML |
 | `format-raw`, `format-email` | members of `raw.zip`; `asEmailMessage()` (`{"email": text}`, boundaries numbered) |
+| `items-properties-calendar`, `items-properties-other` | every property of each item class set at once; text values are the attribute names |
+| `items-absent` | the same attributes with nothing set |
+| `items-enums` | numbers that are no member |
+| `items-structures` | recurrence, time zone, entry ids, card, report tag |
+| `items-calendar`, `items-other` | header lines, JSON and text of each class; class-specific rules |
+| `write-export` | `export()` and `exportBytes()` |
+| `write-olewriter` | `OleWriter` |
+
+## `cli-*.json`: the command line
+
+Run by `tools/runcli.py`, which compares (`runcli.py "python3 -m MODULE" FILE...`) or records (`--record`), with `HOME` in an empty folder, `TZ=Europe/Berlin`,
+`COLUMNS=80`. `files`: a recipe or text for each file that exists at the start. `args`: the arguments. `stdin`: the file that is fed to standard input.
+`env`: extra variables. `expect`: `exit`, `stdout`, `stderr`, and `files` (new or changed, as above).
+`<traceback>` stands for a Python traceback, `<time>` for the time of a log record, `<bytes of the file>` for the printed bytes of the input.
+The order of files found by a wildcard is that of the directory.
+
+| File | Topic |
+|---|---|
+| `cli-input` | arguments, wildcards, standard input, files that fail |
+| `cli-output` | `--out`, `--out-name`, `--zip`, `--dump-stdout`, `--progress` |
+| `cli-format`, `cli-attachments` | formats; attachments |
+| `cli-logging` | `-v`, `--file-logging`, `--log`, `--config` |
 
 **Time zone:** the run used `TZ=Europe/Berlin`. `date`, `receivedTime`, `createdAt` and the built `Date` header depend on it.

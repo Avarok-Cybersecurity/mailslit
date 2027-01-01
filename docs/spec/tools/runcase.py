@@ -23,7 +23,7 @@ import warnings
 import zipfile
 
 from mkmsg import build
-from readcfb import MAGIC, read_cfb
+from readcfb import MAGIC, read_cfb, read_entries
 
 LIMIT = 4000
 
@@ -75,6 +75,8 @@ def plain(value, cwd):
         return {"Path": sub(str(value))}
     if isinstance(value, dict):
         return {"dict": [[sub(k), sub(v)] for k, v in value.items()]}
+    if hasattr(value, "__next__"):
+        value = list(value)
     if isinstance(value, (list, tuple, set, frozenset)):
         return {type(value).__name__: [sub(v) for v in value]}
     if hasattr(value, "as_string"):  # a message of the email package; its boundaries are random
@@ -82,9 +84,8 @@ def plain(value, cwd):
         for number, boundary in enumerate(known, 1):
             text = text.replace(boundary, "BOUNDARY%d" % number)
         return {"email": name_of(text)}
-    names = [n for n in dir(type(value)) if not n.startswith("_")
-             and isinstance(getattr(type(value), n), property)]
-    if names and "extract_msg.structures" in type(value).__module__ + str(type(value)):
+    if hasattr(value, "toBytes"):  # a structure
+        names = [n for n in dir(value) if not n.startswith("_") and n != "toBytes" and not callable(getattr(type(value), n, None))]
         return {"object": type(value).__name__, **{n: attempt(lambda n=n: sub(getattr(value, n))) for n in names}}
     return {"object": type(value).__name__}
 
@@ -109,6 +110,10 @@ def argument(value, opened):
     if isinstance(value, dict) and "BytesIO" in value:
         opened.append(io.BytesIO())
         return opened[-1]
+    if isinstance(value, dict) and "b64" in value:
+        return base64.b64decode(value["b64"])
+    if isinstance(value, dict) and "Msg" in value:
+        return importlib.import_module(sys.argv[1]).openMsg(build(value["Msg"]))
     return value
 
 
@@ -140,7 +145,7 @@ def run(package, case):
             for name, text in case.get("before", {}).items():
                 pathlib.Path(name).parent.mkdir(parents=True, exist_ok=True)
                 pathlib.Path(name).write_text(text, encoding="utf-8")
-            source = build(case["recipe"])
+            source = build(case["recipe"]) if "recipe" in case else None
             if "file" in case:
                 folder = pathlib.Path(top, "in")
                 folder.mkdir()
@@ -149,7 +154,10 @@ def run(package, case):
             options = dict(case.get("options", {}))
             if "errorBehavior" in options:
                 options["errorBehavior"] = package.enums.ErrorBehavior(options["errorBehavior"])
-            message = package.openMsg(source, **options)
+            if source:
+                message = package.openMsg(source, **options)
+            else:
+                message = package.OleWriter(**{k: argument(v, opened) for k, v in options.items()})
             for path, *arguments in case["calls"]:
                 def action():
                     found = target(message, path)
@@ -161,6 +169,8 @@ def run(package, case):
             for item in opened:
                 if isinstance(item, io.BytesIO):
                     results.append({"written": plain(item.getvalue(), str(root))})
+                    if "entries" in case and item.getvalue()[:8] == MAGIC:
+                        results[-1]["entries"] = read_entries(item.getvalue())
                 item.close()
             outside = tree(pathlib.Path(root.parent.parent))
             files = {(n[6:] if n.startswith("b/cwd/") else "$CWD/../../" + n): v for n, v in outside.items()}

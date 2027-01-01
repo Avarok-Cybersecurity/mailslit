@@ -40,9 +40,18 @@ arguments and input; the program itself was not installed.
 - Test files of Apache POI (Apache-2.0, https://github.com/apache/poi) were opened with the target to check the rules. None of
   their content is reproduced.
 - Parts 06 to 10 were recorded with the same versions in a new environment, on macOS; other public test messages were used to check the rules, and nothing of them is reproduced.
+- Part 08: property names and numbers are from [MS-OXPROPS] (2025-05-20). Each was put into a synthetic file, and the attribute that changed was noted. Attribute and member names come from `dir()` and the enumerations at run time.
+- Part 09: `python -m extract_msg --help` and runs of the program.
+- Part 10: docstrings of `OleWriter` and `export`, and comparison of files before and after. 172 public test messages were exported to check the rules.
 
 ## Not used
 
 No source file, repository, web page with source, issue tracker, or third-party description of the targets. Exception texts are
 quoted where a caller can see them. One message of an accidental `UnboundLocalError` contains a name internal to the target; it is left
 out here and in the case file.
+
+**Accidental exposure (part 09, 2027-01-01).** The command line prints tracebacks to standard output. The first version of the
+case runner did not remove them when other text stood before them on the line, and a few were shown: the single statement of
+extract-msg's `MSGFile.__init__` that hands the path to olefile, and about five statements of olefile's opening code (opening the
+file, reporting a defect). They say nothing beyond what 01 and 05 already describe from behaviour; nothing in the specification is
+based on them. `tools/runcli.py` now drops every traceback before anything is printed or stored.

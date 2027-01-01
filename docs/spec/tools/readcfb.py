@@ -10,8 +10,14 @@ MAGIC = bytes.fromhex("d0cf11e0a1b11ae1")
 FREE = 0xFFFFFFFA  # this value and above is not a sector number
 
 
-def read_cfb(data):
-    """Map "storage/stream" to its bytes, and "storage/" to None for every storage."""
+def read_entries(data):
+    """Map every path, "" for the root, to [CLSID as hex, state bits, creation time, modification time]."""
+    return read_cfb(data, lambda entry, _: [entry[80:96].hex(), *struct.unpack_from("<IQQ", entry, 96)])
+
+
+def read_cfb(data, show=None):
+    """Map "storage/stream" to its bytes, and "storage/" to None for every storage; or to show(entry, bytes)."""
+    show = show or (lambda _, content: content)
     size = 1 << struct.unpack_from("<H", data, 30)[0]
     first_dir, _, cutoff, first_mini, _, first_difat = struct.unpack_from("<6I", data, 48)
 
@@ -50,13 +56,15 @@ def read_cfb(data):
         name = where + entry[:struct.unpack_from("<H", entry, 64)[0] - 2].decode("utf-16-le")
         walk(left, where)
         if entry[66] == 1:
-            found[name + "/"] = None
+            found[name + "/"] = show(entry, None)
             walk(child, name + "/")
         elif length < cutoff:
-            found[name] = chain(start, mini_fat, lambda n: mini[n * 64:n * 64 + 64])[:length]
+            found[name] = show(entry, chain(start, mini_fat, lambda n: mini[n * 64:n * 64 + 64])[:length])
         else:
-            found[name] = chain(start, fat, sector)[:length]
+            found[name] = show(entry, chain(start, fat, sector)[:length])
         walk(right, where)
 
+    if show(entries[0], None) is not None:
+        found[""] = show(entries[0], None)
     walk(struct.unpack_from("<I", entries[0], 76)[0], "")
     return found
