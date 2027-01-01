@@ -48,7 +48,7 @@ const rows = groups.map(({ id, label }) => {
 });
 const basic = [ours.id, theirs.id, 'oxmsg'].map((id) => find('text only', id));
 const section = `
-Machine: ${machine.cpu}, ${machine.cores} logical cores, ${machine.os}, Python ${machine.python}. Of ${machine.mails} mails, extract-msg reads ${machine.mails - machine.refused.extract_msg} and mailslit ${machine.mails - machine.refused.mailslit}; the table has those that both read. Each time is the median of ${machine.processes} processes. Raw data: [\`${input}\`](${input}).
+Machine: ${machine.cpu}, ${machine.cores} logical cores, ${machine.os}, Python ${machine.python}. Of ${machine.mails} mails, extract-msg reads ${machine.mails - machine.refused.extract_msg} and mailslit ${machine.mails - machine.refused.mailslit}; the other ${machine.refused.mailslit} are damaged on purpose or hold no message. The table has the mails that both read. Each time is the median of ${machine.processes} processes. Raw data: [\`${input}\`](${input}).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/bench-dark.svg">
@@ -69,8 +69,9 @@ const replace = (text, name, body) => {
   return text.slice(0, from) + body + text.slice(end);
 };
 const [a, b] = [find(headline, ours.id), find(headline, theirs.id)];
+const smallest = `${digits(Math.min(...mails.map((m) => m.theirs_ms / m.ours_ms)))}×`;
 let readme = readFileSync(join(root, 'README.md'), 'utf8');
-readme = replace(readme, 'headline', `${times(a.total_ms, b.total_ms)} faster than ${theirs.label} on ${a.mails} public mails (${ms(a.total_ms)} against ${ms(b.total_ms)})`);
+readme = replace(readme, 'headline', `${times(a.total_ms, b.total_ms)} faster than ${theirs.label} on ${a.mails} public mails (${ms(a.total_ms)} against ${ms(b.total_ms)}), and ${smallest} on the one that gains least`);
 readme = replace(readme, 'bench', section);
 const badge = /\d+(\.\d+)?(?=%C3%97%20faster%20than%20extract--msg)/g;
 if ((readme.match(badge) ?? []).length !== 1) throw new Error('README.md has no speed badge');

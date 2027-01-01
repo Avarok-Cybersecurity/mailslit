@@ -10,11 +10,11 @@ first. It is MIT, small, and made by the author of python-docx.
 mailslit is for the case between the two: you need what extract-msg reads, the HTML of the mail above all, and
 you cannot use the GPL, or don't want 21 packages for it.
 
-Extract-msg is licensed under the GPL-3.0. Whoever distributes a program that imports it has to offer that program's
+The licence first. extract-msg is under the GPL-3.0. On the usual reading, whoever distributes a program that imports it has to offer that program's
 source under the same terms. For many projects that is fine, and it is what its authors chose. For others it is the
 end of the conversation. In 2024 a maker of medical records software [asked for a looser licence](https://github.com/TeamMsgExtractor/msg-extractor/issues/431).
 The maintainer answered that every contributor would have to agree, and that this would almost certainly be infeasible, because
-some of them cannot be reached. That was a friendly and honest answer. It also means that nobody can change it now.
+some of them cannot be reached. That was a friendly and honest answer. It also means that the licence will most likely stay.
 
 mailslit is MIT or Apache-2.0. Reading works under the same names:
 
@@ -44,7 +44,7 @@ the same two lines.
 **"The GPL doesn't bother me. My program runs on a server."** Then it may not concern you. The GPL asks for
 something when a program is passed on, and a web service usually isn't. Stay, or look at the other reasons.
 
-**"Nobody waits for one mail."** True. A mail with HTML takes extract-msg less than a tenth of a second in most of these tests. For a
+**"Nobody waits for one mail."** True. A mail whose HTML is inside RTF takes extract-msg about a fifth of a second in these tests. For a
 mailbox of a hundred thousand of them, that adds up to hours, and the [table](../README.md#benchmarks) has the numbers, also
 those where little is gained: a large signed mail takes nearly as long as before.
 

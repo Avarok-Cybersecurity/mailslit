@@ -1,0 +1,171 @@
+{"kind": "machine", "cpu": "AMD EPYC 7763 64-Core Processor", "cores": 4, "os": "Linux 7.0.0-1024-azure x86_64", "python": "3.12.16", "date": "2027-01-01", "load1": 0.49, "processes": 5, "versions": {"extract_msg": "0.60.2", "mailslit": "0.1.0", "oxmsg": "0.0.2"}, "refused": {"extract_msg": 28, "mailslit": 8}, "mails": 181}
+{"kind": "group", "group": "all", "package": "extract_msg", "mails": 153, "total_ms": 35855.7566, "median_ms": 70.4155, "largest_ms": 1395.5854}
+{"kind": "group", "group": "all", "package": "mailslit", "mails": 153, "total_ms": 128.6761, "median_ms": 0.2364, "largest_ms": 48.3588}
+{"kind": "group", "group": "HTML in RTF", "package": "extract_msg", "mails": 89, "total_ms": 32638.3418, "median_ms": 218.7293, "largest_ms": 1281.8203}
+{"kind": "group", "group": "HTML in RTF", "package": "mailslit", "mails": 89, "total_ms": 32.9699, "median_ms": 0.2671, "largest_ms": 3.1187}
+{"kind": "group", "group": "RTF or text", "package": "extract_msg", "mails": 36, "total_ms": 2884.6678, "median_ms": 36.2855, "largest_ms": 1395.5854}
+{"kind": "group", "group": "RTF or text", "package": "mailslit", "mails": 36, "total_ms": 22.4426, "median_ms": 0.1249, "largest_ms": 17.6662}
+{"kind": "group", "group": "HTML", "package": "extract_msg", "mails": 22, "total_ms": 174.1698, "median_ms": 3.6827, "largest_ms": 68.717}
+{"kind": "group", "group": "HTML", "package": "mailslit", "mails": 22, "total_ms": 12.1259, "median_ms": 0.1641, "largest_ms": 8.0172}
+{"kind": "group", "group": "signed", "package": "extract_msg", "mails": 6, "total_ms": 158.5772, "median_ms": 17.5902, "largest_ms": 69.4646}
+{"kind": "group", "group": "signed", "package": "mailslit", "mails": 6, "total_ms": 61.1377, "median_ms": 2.0615, "largest_ms": 48.3588}
+{"kind": "group", "group": "text only", "package": "extract_msg", "mails": 167, "total_ms": 2181.0496, "median_ms": 3.5838, "largest_ms": 919.4902}
+{"kind": "group", "group": "text only", "package": "mailslit", "mails": 167, "total_ms": 101.4795, "median_ms": 0.1153, "largest_ms": 47.0134}
+{"kind": "group", "group": "text only", "package": "oxmsg", "mails": 167, "total_ms": 1835.2057, "median_ms": 2.225, "largest_ms": 1076.9793}
+{"kind": "group", "group": "one mail from the start", "package": "extract_msg", "mails": 1, "total_ms": 504.614, "median_ms": 504.614, "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__plain chain.msg"}
+{"kind": "group", "group": "import", "package": "extract_msg", "mails": 1, "total_ms": 153.47, "median_ms": 153.47}
+{"kind": "group", "group": "one mail from the start", "package": "mailslit", "mails": 1, "total_ms": 33.706, "median_ms": 33.706, "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__plain chain.msg"}
+{"kind": "group", "group": "import", "package": "mailslit", "mails": 1, "total_ms": 5.985, "median_ms": 5.985}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__data__test.msg", "group": "HTML in RTF", "theirs_ms": 67.2529, "ours_ms": 0.2894}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__200 recipients.msg", "group": "HTML in RTF", "theirs_ms": 821.7229, "ours_ms": 3.1187}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__A memo.msg", "group": "RTF or text", "theirs_ms": 34.8704, "ours_ms": 0.1018}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__Attach sample eml received.msg", "group": "HTML in RTF", "theirs_ms": 80.4531, "ours_ms": 0.2153}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__Attach sample eml sent.msg", "group": "HTML in RTF", "theirs_ms": 78.9332, "ours_ms": 0.1647}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__Hello +CJK.msg", "group": "HTML in RTF", "theirs_ms": 705.811, "ours_ms": 0.267}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__Many entities.msg", "group": "HTML in RTF", "theirs_ms": 803.7722, "ours_ms": 1.6331}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__Simple.msg", "group": "HTML in RTF", "theirs_ms": 684.5322, "ours_ms": 0.2316}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__Subject.msg", "group": "HTML in RTF", "theirs_ms": 672.0151, "ours_ms": 0.2723}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__attachAndInline.msg", "group": "HTML in RTF", "theirs_ms": 684.4564, "ours_ms": 0.3006}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__attachmentFiles.msg", "group": "HTML in RTF", "theirs_ms": 73.891, "ours_ms": 0.2004}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__attachmentsOrder.msg", "group": "HTML in RTF", "theirs_ms": 683.1603, "ours_ms": 0.3527}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__htmlLink.msg", "group": "HTML in RTF", "theirs_ms": 685.1985, "ours_ms": 0.2398}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__htmlLink2.msg", "group": "HTML in RTF", "theirs_ms": 680.8047, "ours_ms": 0.2374}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__longerDifat.msg", "group": "HTML in RTF", "theirs_ms": 720.3209, "ours_ms": 0.7657}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__longerFat.msg", "group": "HTML in RTF", "theirs_ms": 685.8972, "ours_ms": 0.3331}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__msgInMsg.msg", "group": "HTML in RTF", "theirs_ms": 681.6818, "ours_ms": 0.378}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__msgInMsgInMsg.msg", "group": "HTML in RTF", "theirs_ms": 689.1623, "ours_ms": 0.4184}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__newOutlook Microsoft Outlook test.msg", "group": "HTML", "theirs_ms": 4.2754, "ours_ms": 0.1573}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__nonUnicodeCP932.msg", "group": "HTML in RTF", "theirs_ms": 707.8315, "ours_ms": 0.2671}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__nonUnicodeMail.msg", "group": "HTML in RTF", "theirs_ms": 687.3321, "ours_ms": 0.2623}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__sent.msg", "group": "HTML in RTF", "theirs_ms": 71.5229, "ours_ms": 0.1421}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__test1.msg", "group": "RTF or text", "theirs_ms": 36.0978, "ours_ms": 0.1205}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__test2.msg", "group": "HTML in RTF", "theirs_ms": 687.6697, "ours_ms": 0.2596}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__unicode1.msg", "group": "HTML in RTF", "theirs_ms": 714.1583, "ours_ms": 0.2617}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__voteItems.msg", "group": "HTML in RTF", "theirs_ms": 71.3465, "ours_ms": 0.1646}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__voteNo.msg", "group": "RTF or text", "theirs_ms": 2.9659, "ours_ms": 0.1369}
+{"kind": "mail", "mail": "HiraokaHyperTools__msgreader__test__voteYes.msg", "group": "RTF or text", "theirs_ms": 2.9633, "ours_ms": 0.1366}
+{"kind": "mail", "mail": "MISP__PyMISP__tests__email_testfiles__mail_3.msg", "group": "HTML", "theirs_ms": 3.4874, "ours_ms": 0.162}
+{"kind": "mail", "mail": "MISP__PyMISP__tests__email_testfiles__mail_4.msg", "group": "HTML", "theirs_ms": 2.9168, "ours_ms": 0.1524}
+{"kind": "mail", "mail": "MISP__PyMISP__tests__email_testfiles__mail_5.msg", "group": "HTML in RTF", "theirs_ms": 1281.8203, "ours_ms": 0.7068}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__EmailWith2Attachments.msg", "group": "HTML in RTF", "theirs_ms": 145.8477, "ours_ms": 0.3359}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__EmailWithAttachments.msg", "group": "HTML", "theirs_ms": 3.7703, "ours_ms": 0.1742}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__EmailWithInnerMailAndAttachments.msg", "group": "HTML in RTF", "theirs_ms": 685.3687, "ours_ms": 0.3648}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__EmailWithMsgAttachment.msg", "group": "HTML in RTF", "theirs_ms": 73.1906, "ours_ms": 0.319}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__EmailWithReactions.msg", "group": "HTML in RTF", "theirs_ms": 48.5055, "ours_ms": 0.2046}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__EmailWithSpecialCharsInSubject.msg", "group": "HTML in RTF", "theirs_ms": 84.1006, "ours_ms": 0.2183}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__EmailWithSpecialCharsInSubject_2.msg", "group": "HTML in RTF", "theirs_ms": 87.0371, "ours_ms": 0.2188}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__HtmlSampleEmail.msg", "group": "HTML in RTF", "theirs_ms": 1148.3709, "ours_ms": 0.8254}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__HtmlSampleEmailWithAttachment.msg", "group": "HTML in RTF", "theirs_ms": 117.5066, "ours_ms": 0.2364}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__RtfSampleEmail.msg", "group": "RTF or text", "theirs_ms": 240.5149, "ours_ms": 0.3003}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__RtfSampleEmailWithAttachment.msg", "group": "RTF or text", "theirs_ms": 103.0382, "ours_ms": 0.2261}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__RtfWithShortRussianString.msg", "group": "HTML in RTF", "theirs_ms": 300.3641, "ours_ms": 0.1931}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__TxtSampleEmail.msg", "group": "RTF or text", "theirs_ms": 269.1995, "ours_ms": 0.3651}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__TxtSampleEmailWithAttachment.msg", "group": "RTF or text", "theirs_ms": 43.3198, "ours_ms": 0.2049}
+{"kind": "mail", "mail": "Sicos1977__MSGReader__MsgReaderTests__SampleFiles__sender_not_found_from_exchange.msg", "group": "HTML in RTF", "theirs_ms": 213.9, "ours_ms": 0.269}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__export-results__strangeDate.msg", "group": "HTML in RTF", "theirs_ms": 745.9826, "ours_ms": 0.2976}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__export-results__unicode.msg", "group": "HTML in RTF", "theirs_ms": 58.0009, "ours_ms": 0.5052}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__multi-stream.msg", "group": "RTF or text", "theirs_ms": 1.9951, "ours_ms": 0.0937}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__multi-to-to.msg", "group": "HTML", "theirs_ms": 3.2161, "ours_ms": 0.2152}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__multi-to.msg", "group": "HTML", "theirs_ms": 3.22, "ours_ms": 0.2129}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__signed.msg", "group": "signed", "theirs_ms": 21.6263, "ours_ms": 6.2255}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__test-embedded.msg", "group": "HTML in RTF", "theirs_ms": 696.9068, "ours_ms": 0.4241}
+{"kind": "mail", "mail": "TeamMsgExtractor__msg-extractor__example-msg-files__unicode.msg", "group": "HTML in RTF", "theirs_ms": 58.3713, "ours_ms": 0.4688}
+{"kind": "mail", "mail": "Unstructured-IO__unstructured__example-docs__fake-email-attachment.msg", "group": "HTML", "theirs_ms": 2.5378, "ours_ms": 0.137}
+{"kind": "mail", "mail": "Unstructured-IO__unstructured__example-docs__fake-email-multiple-attachments.msg", "group": "HTML", "theirs_ms": 16.8262, "ours_ms": 0.6417}
+{"kind": "mail", "mail": "Unstructured-IO__unstructured__example-docs__fake-email-with-cc-and-bcc.msg", "group": "RTF or text", "theirs_ms": 36.5972, "ours_ms": 0.1577}
+{"kind": "mail", "mail": "Unstructured-IO__unstructured__example-docs__fake-email-with-quote-in-comment.msg", "group": "RTF or text", "theirs_ms": 36.6025, "ours_ms": 0.1497}
+{"kind": "mail", "mail": "Unstructured-IO__unstructured__example-docs__fake-email-with-quoted-comma-names.msg", "group": "RTF or text", "theirs_ms": 36.3118, "ours_ms": 0.1481}
+{"kind": "mail", "mail": "Unstructured-IO__unstructured__example-docs__fake-email.msg", "group": "HTML", "theirs_ms": 1.9142, "ours_ms": 0.1162}
+{"kind": "mail", "mail": "Unstructured-IO__unstructured__example-docs__fake-encrypted.msg", "group": "RTF or text", "theirs_ms": 35.6788, "ours_ms": 0.1379}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__51873.msg", "group": "RTF or text", "theirs_ms": 37.624, "ours_ms": 0.0993}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__53784_fails.msg", "group": "HTML", "theirs_ms": 3.6095, "ours_ms": 0.1278}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__53784_succeeds.msg", "group": "HTML", "theirs_ms": 4.2256, "ours_ms": 0.1588}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__58214_extracted_attachment.msg", "group": "HTML in RTF", "theirs_ms": 81.73, "ours_ms": 0.1664}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__58214_with_attachment.msg", "group": "HTML in RTF", "theirs_ms": 89.1378, "ours_ms": 0.2588}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__ASCII_CP1251_LCID1049.msg", "group": "RTF or text", "theirs_ms": 0.794, "ours_ms": 0.0708}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__ASCII_UTF-8_CP1252_LCID1031.msg", "group": "RTF or text", "theirs_ms": 0.7792, "ours_ms": 0.0674}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__ASCII_UTF-8_CP1252_LCID1031_HTML.msg", "group": "RTF or text", "theirs_ms": 0.7939, "ours_ms": 0.0676}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__HTMLBodyBinary_CP1251.msg", "group": "HTML", "theirs_ms": 0.7553, "ours_ms": 0.0626}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__HTMLBodyBinary_UTF-8.msg", "group": "HTML", "theirs_ms": 0.7422, "ours_ms": 0.0634}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__attachment_msg_inlineImg.msg", "group": "HTML", "theirs_ms": 7.7717, "ours_ms": 0.2144}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__attachment_msg_pdf.msg", "group": "HTML in RTF", "theirs_ms": 73.241, "ours_ms": 0.2628}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__attachment_test_msg.msg", "group": "HTML in RTF", "theirs_ms": 59.7807, "ours_ms": 0.1775}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__blank.msg", "group": "RTF or text", "theirs_ms": 1.4428, "ours_ms": 0.0723}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__bug66335.msg", "group": "HTML", "theirs_ms": 6.2626, "ours_ms": 0.239}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__clusterfuzz-testcase-minimized-POIHSMFFuzzer-4848576776503296.msg", "group": "HTML in RTF", "theirs_ms": 664.2449, "ours_ms": 0.2502}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__cyrillic_message.msg", "group": "RTF or text", "theirs_ms": 42.5763, "ours_ms": 0.1899}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__example_received_regular.msg", "group": "HTML in RTF", "theirs_ms": 102.5324, "ours_ms": 0.2722}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__example_received_unicode.msg", "group": "HTML in RTF", "theirs_ms": 101.8178, "ours_ms": 0.2838}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__example_sent_regular.msg", "group": "HTML in RTF", "theirs_ms": 103.5042, "ours_ms": 0.2608}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__example_sent_unicode.msg", "group": "HTML in RTF", "theirs_ms": 102.9208, "ours_ms": 0.2705}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__keywords.msg", "group": "HTML in RTF", "theirs_ms": 668.9484, "ours_ms": 0.234}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__logsat.com_signatures_valid.msg", "group": "signed", "theirs_ms": 41.8404, "ours_ms": 0.51}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__lots-of-recipients.msg", "group": "RTF or text", "theirs_ms": 1395.5854, "ours_ms": 17.6662}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__message_1979.msg", "group": "HTML in RTF", "theirs_ms": 52.8069, "ours_ms": 0.1464}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__message_1980.msg", "group": "HTML in RTF", "theirs_ms": 52.8324, "ours_ms": 0.1396}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__message_1981.msg", "group": "HTML in RTF", "theirs_ms": 53.1049, "ours_ms": 0.1384}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__message_extra_hyphen_submission_chunk.msg", "group": "HTML", "theirs_ms": 3.6696, "ours_ms": 0.1408}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__message_normal_submission_chunk.msg", "group": "HTML", "theirs_ms": 3.6958, "ours_ms": 0.1389}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__msgClassAppointment.msg", "group": "HTML in RTF", "theirs_ms": 659.383, "ours_ms": 0.2764}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__msgClassContact.msg", "group": "RTF or text", "theirs_ms": 80.2598, "ours_ms": 0.1463}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__msgClassPost.msg", "group": "HTML in RTF", "theirs_ms": 663.9971, "ours_ms": 0.2475}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__msgClassStickyNote.msg", "group": "RTF or text", "theirs_ms": 35.1734, "ours_ms": 0.099}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__msgClassTask.msg", "group": "RTF or text", "theirs_ms": 78.8424, "ours_ms": 0.1287}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__no_recipient_address.msg", "group": "HTML in RTF", "theirs_ms": 356.3886, "ours_ms": 0.4548}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__outlook_30_msg.msg", "group": "HTML", "theirs_ms": 14.4617, "ours_ms": 0.414}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__quick.msg", "group": "RTF or text", "theirs_ms": 36.5091, "ours_ms": 0.1219}
+{"kind": "mail", "mail": "apache__poi__test-data__hsmf__simple_test_msg.msg", "group": "RTF or text", "theirs_ms": 2.8683, "ours_ms": 0.128}
+{"kind": "mail", "mail": "apache__poi__test-data__poifs__MailSentPropertyMultiple.msg", "group": "RTF or text", "theirs_ms": 3.6152, "ours_ms": 0.11}
+{"kind": "mail", "mail": "apache__tika__tika-parsers__tika-parsers-standard__tika-parsers-standard-modules__tika-parser-microsoft-module__src__test__resources__test-documents__test-outlook.msg", "group": "HTML in RTF", "theirs_ms": 279.5058, "ours_ms": 0.2702}
+{"kind": "mail", "mail": "apache__tika__tika-parsers__tika-parsers-standard__tika-parsers-standard-modules__tika-parser-microsoft-module__src__test__resources__test-documents__testMSG.msg", "group": "RTF or text", "theirs_ms": 47.6896, "ours_ms": 0.1602}
+{"kind": "mail", "mail": "apache__tika__tika-parsers__tika-parsers-standard__tika-parsers-standard-modules__tika-parser-microsoft-module__src__test__resources__test-documents__testMSG_dateHeaderOnly.msg", "group": "HTML in RTF", "theirs_ms": 275.151, "ours_ms": 0.2452}
+{"kind": "mail", "mail": "apache__tika__tika-parsers__tika-parsers-standard__tika-parsers-standard-modules__tika-parser-microsoft-module__src__test__resources__test-documents__testMSG_dateHeaderUnparseable.msg", "group": "HTML in RTF", "theirs_ms": 276.0673, "ours_ms": 0.2439}
+{"kind": "mail", "mail": "apache__tika__tika-parsers__tika-parsers-standard__tika-parsers-standard-modules__tika-parser-microsoft-module__src__test__resources__test-documents__testMSG_forwarded.msg", "group": "HTML in RTF", "theirs_ms": 85.7135, "ours_ms": 0.1834}
+{"kind": "mail", "mail": "aquasync__ruby-msg__test__contact-plain.msg", "group": "RTF or text", "theirs_ms": 4.224, "ours_ms": 0.1209}
+{"kind": "mail", "mail": "aquasync__ruby-msg__test__contact-unicode.msg", "group": "RTF or text", "theirs_ms": 3.8913, "ours_ms": 0.1215}
+{"kind": "mail", "mail": "aquasync__ruby-msg__test__note.msg", "group": "RTF or text", "theirs_ms": 35.2085, "ours_ms": 0.0935}
+{"kind": "mail", "mail": "aquasync__ruby-msg__test__qwerty_1-orig.msg", "group": "RTF or text", "theirs_ms": 38.51, "ours_ms": 0.1008}
+{"kind": "mail", "mail": "aquasync__ruby-msg__test__qwerty_2-with_custom_properties.msg", "group": "RTF or text", "theirs_ms": 39.6996, "ours_ms": 0.1301}
+{"kind": "mail", "mail": "aquasync__ruby-msg__test__qwerty_3.msg", "group": "RTF or text", "theirs_ms": 40.1625, "ours_ms": 0.1291}
+{"kind": "mail", "mail": "aquasync__ruby-msg__test__test_Blammo.msg", "group": "HTML in RTF", "theirs_ms": 65.6488, "ours_ms": 0.1218}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__CC duplicate recipients bug.msg", "group": "HTML in RTF", "theirs_ms": 59.2448, "ours_ms": 0.2813}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__HTML mail with replyto and attachment and embedded image.msg", "group": "HTML in RTF", "theirs_ms": 41.415, "ours_ms": 0.2473}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__OutlookMessage with X500 dual address.msg", "group": "signed", "theirs_ms": 69.4646, "ours_ms": 48.3588}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__S_MIME test message encrypted.msg", "group": "signed", "theirs_ms": 5.9601, "ours_ms": 1.9204}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__S_MIME test message signed & encrypted.msg", "group": "signed", "theirs_ms": 6.1317, "ours_ms": 2.0545}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__S_MIME test message signed.msg", "group": "signed", "theirs_ms": 13.5542, "ours_ms": 2.0686}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__Test at sign in personal From header.msg", "group": "HTML in RTF", "theirs_ms": 68.2462, "ours_ms": 0.1585}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__attachment with a bracket in the name.msg", "group": "HTML in RTF", "theirs_ms": 684.8935, "ours_ms": 0.2685}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__attachments.msg", "group": "HTML in RTF", "theirs_ms": 114.9882, "ours_ms": 0.2526}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__chinese message garbled.msg", "group": "HTML in RTF", "theirs_ms": 588.5409, "ours_ms": 0.4018}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__chinese message.msg", "group": "HTML in RTF", "theirs_ms": 926.8435, "ours_ms": 0.4239}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__embedded image.msg", "group": "HTML in RTF", "theirs_ms": 195.6957, "ours_ms": 0.2525}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__forward with attachments and embedded images.msg", "group": "HTML in RTF", "theirs_ms": 1103.5024, "ours_ms": 0.5701}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__issue-87-client-submit-time-corrected.msg", "group": "HTML in RTF", "theirs_ms": 194.1417, "ours_ms": 0.2785}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__issue-87-client-submit-time.msg", "group": "HTML", "theirs_ms": 6.0514, "ours_ms": 0.1832}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__issue-90-new-outlook-html-inline-image.msg", "group": "HTML", "theirs_ms": 8.4777, "ours_ms": 0.2307}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__nested simple mail.msg", "group": "HTML in RTF", "theirs_ms": 82.3191, "ours_ms": 0.3233}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__plain chain.msg", "group": "HTML in RTF", "theirs_ms": 218.7293, "ours_ms": 0.2323}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__simple email with TO and CC_multiple.msg", "group": "HTML in RTF", "theirs_ms": 70.4155, "ours_ms": 0.2111}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__simple email with TO and CC_single.msg", "group": "HTML in RTF", "theirs_ms": 39.8396, "ours_ms": 0.1744}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__simple reply with CC.msg", "group": "HTML in RTF", "theirs_ms": 619.9822, "ours_ms": 0.4518}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__simple sent.msg", "group": "RTF or text", "theirs_ms": 38.322, "ours_ms": 0.1191}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__test subject duplicated recipients.msg", "group": "HTML in RTF", "theirs_ms": 63.7279, "ours_ms": 0.1579}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__testgetmsgAttch.msg", "group": "HTML in RTF", "theirs_ms": 385.444, "ours_ms": 0.4133}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__tst_unicode.msg", "group": "HTML in RTF", "theirs_ms": 706.1469, "ours_ms": 0.2662}
+{"kind": "mail", "mail": "bbottema__outlook-message-parser__src__test__resources__test-messages__unsent draft.msg", "group": "HTML in RTF", "theirs_ms": 751.5343, "ours_ms": 0.2981}
+{"kind": "mail", "mail": "hfig__MAPI__tests___files__Swetlana.msg", "group": "RTF or text", "theirs_ms": 3.6822, "ours_ms": 0.1177}
+{"kind": "mail", "mail": "hfig__MAPI__tests___files__sample.msg", "group": "HTML", "theirs_ms": 3.5656, "ours_ms": 0.1663}
+{"kind": "mail", "mail": "marirs__msg-parser-rs__data__ascii.msg", "group": "RTF or text", "theirs_ms": 36.2592, "ours_ms": 0.1032}
+{"kind": "mail", "mail": "marirs__msg-parser-rs__data__attachment.msg", "group": "HTML in RTF", "theirs_ms": 231.6473, "ours_ms": 0.3296}
+{"kind": "mail", "mail": "marirs__msg-parser-rs__data__test_email.msg", "group": "HTML in RTF", "theirs_ms": 696.7369, "ours_ms": 0.5711}
+{"kind": "mail", "mail": "marirs__msg-parser-rs__data__test_email_1.msg", "group": "HTML in RTF", "theirs_ms": 114.1914, "ours_ms": 0.7655}
+{"kind": "mail", "mail": "marirs__msg-parser-rs__data__test_email_2.msg", "group": "HTML in RTF", "theirs_ms": 121.5592, "ours_ms": 0.7208}
+{"kind": "mail", "mail": "marirs__msg-parser-rs__data__test_email_3.msg", "group": "HTML in RTF", "theirs_ms": 389.2877, "ours_ms": 0.5167}
+{"kind": "mail", "mail": "marirs__msg-parser-rs__data__test_email_4.msg", "group": "HTML in RTF", "theirs_ms": 49.8941, "ours_ms": 0.2441}
+{"kind": "mail", "mail": "microsoft__markitdown__packages__markitdown__tests__test_files__test_outlook_msg.msg", "group": "HTML in RTF", "theirs_ms": 36.8489, "ours_ms": 0.1471}
+{"kind": "mail", "mail": "scanny__python-oxmsg__tests__test_files__message.msg", "group": "HTML in RTF", "theirs_ms": 52.3755, "ours_ms": 0.1702}
+{"kind": "mail", "mail": "scanny__python-oxmsg__tests__test_files__sediment.msg", "group": "HTML in RTF", "theirs_ms": 250.873, "ours_ms": 1.9587}
+{"kind": "mail", "mail": "vikramarsid__msg_parser__tests__files__complete.msg", "group": "HTML", "theirs_ms": 68.717, "ours_ms": 8.0172}
+{"kind": "mail", "mail": "vikramarsid__msg_parser__tests__files__other.msg", "group": "HTML in RTF", "theirs_ms": 66.0443, "ours_ms": 0.2901}
+{"kind": "mail", "mail": "vikramarsid__msg_parser__tests__files__outer.msg", "group": "HTML in RTF", "theirs_ms": 660.5752, "ours_ms": 0.3246}
