@@ -9,6 +9,7 @@ Each reader has to find no fault and has to draw something on every page that ho
 import argparse
 import logging
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -31,6 +32,8 @@ def faults(path):
             yield f"{command[0]}: {code} {complaint[:200]}"
     with tempfile.TemporaryDirectory() as directory:
         code, _, complaint = run("mutool", "draw", "-r", "40", "-o", f"{directory}/%d.png", path)
+        # Ubuntu builds the program without colour profiles, and it says so each time.
+        complaint = complaint.replace("warning: ICC support is not available", "")
         if code or "error" in complaint or "warning" in complaint:
             yield f"mutool: {code} {complaint[:200]}"
     document = pypdfium2.PdfDocument(path)
@@ -59,6 +62,15 @@ def simple(text):
     return "".join(c for c in text if not c.isspace() and unicodedata.category(c) != "Cf")
 
 
+def finds(text, line):
+    """Some readers give text from right to left in the order in which it stands on the page."""
+    line = simple(line)
+    if any(unicodedata.bidirectional(c) in ("R", "AL") for c in line):
+        text, line = (re.sub(r"[()]", "", part) for part in (text, line))
+        return line in text or line[::-1] in text
+    return line in text
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--text", type=pathlib.Path)
@@ -72,7 +84,7 @@ def main():
         lines = arguments.text.read_text("utf-8").splitlines()
         for reader, text in texts(arguments.files[0]):
             found = simple(text)
-            missing = [line for line in lines if simple(line) not in found]
+            missing = [line for line in lines if not finds(found, line)]
             print(f"{reader}: {len(lines) - len(missing)} of {len(lines)} lines found")
             complaints += [f"{reader} does not find {line!r}" for line in missing]
     print("\n".join(complaints[:40]))
