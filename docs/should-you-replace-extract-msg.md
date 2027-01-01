@@ -44,7 +44,7 @@ the same two lines.
 **"The GPL doesn't bother me. My program runs on a server."** Then it may not concern you. The GPL asks for
 something when a program is passed on, and a web service usually isn't. Stay, or look at the other reasons.
 
-**"Nobody waits for one mail."** True. A mail with HTML takes extract-msg a quarter of a second at most in these tests. For a
+**"Nobody waits for one mail."** True. A mail with HTML takes extract-msg less than a tenth of a second in most of these tests. For a
 mailbox of a hundred thousand of them, that adds up to hours, and the [table](../README.md#benchmarks) has the numbers, also
 those where little is gained: a large signed mail takes nearly as long as before.
 
