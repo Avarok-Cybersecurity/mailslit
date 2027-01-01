@@ -38,5 +38,8 @@ with `/` at the end is an empty folder.
 | `save-folders`, `save-names` | names of folders and files, hostile names, collisions |
 | `save-options` | formats, missing bodies, other options |
 | `save-embedded`, `save-zip` | embedded and signed messages; archives |
+| `format-text` | header lines, `message.txt`, `header.txt`, JSON |
+| `format-html`, `format-prepared`, `format-rtf` | injection of the header block; prepared HTML |
+| `format-raw`, `format-email` | members of `raw.zip`; `asEmailMessage()` (`{"email": text}`, boundaries numbered) |
 
 **Time zone:** the run used `TZ=Europe/Berlin`. `date`, `receivedTime`, `createdAt` and the built `Date` header depend on it.

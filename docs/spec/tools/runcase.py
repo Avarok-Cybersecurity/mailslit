@@ -77,6 +77,11 @@ def plain(value, cwd):
         return {"dict": [[sub(k), sub(v)] for k, v in value.items()]}
     if isinstance(value, (list, tuple, set, frozenset)):
         return {type(value).__name__: [sub(v) for v in value]}
+    if hasattr(value, "as_string"):  # a message of the email package; its boundaries are random
+        text, known = value.as_string(), re.findall(r'boundary="([^"]+)"', value.as_string())
+        for number, boundary in enumerate(known, 1):
+            text = text.replace(boundary, "BOUNDARY%d" % number)
+        return {"email": name_of(text)}
     names = [n for n in dir(type(value)) if not n.startswith("_")
              and isinstance(getattr(type(value), n), property)]
     if names and "extract_msg.structures" in type(value).__module__ + str(type(value)):
