@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.msg binary
+*.bin binary
+# Compared byte for byte, some with other line ends.
+docs/spec/cases/** -text

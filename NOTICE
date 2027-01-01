@@ -1,0 +1,25 @@
+mailslit is an independent implementation of a reader for Outlook .msg files, written from a
+clean-room behavioural specification (docs/spec/) and from Microsoft's published descriptions of
+the formats: [MS-CFB], [MS-OXMSG], [MS-OXPROPS], [MS-OXCMSG], [MS-OXCDATA], [MS-OXRTFCP],
+[MS-OXRTFEX] and the Rich Text Format Specification 1.9.1.
+
+The names and the results of its Python API are compatible with the reading part of the package
+extract-msg 0.60.2, which is licensed under GPL-3.0 and uses RTFDE, licensed under LGPL-3.0. No
+code, comments, tests or documentation text was taken from either of them, or from any other
+copyleft project. The specification was written by a separate author from the published
+documentation, type signatures, package metadata and black-box runs; docs/spec/SOURCES.md lists
+the sources. The implementer worked from that specification, from Microsoft's
+documents and from further black-box runs, and never read the source of extract-msg, RTFDE, olefile
+or compressed-rtf.
+
+extract-msg 0.60.2 is used, unmodified from PyPI, only as a development-time black-box oracle
+(compat/) and as a benchmark baseline (bench/). Neither is part of any published build of mailslit.
+The mails in the comparison are test files of fourteen public projects. compat/corpus.json names
+each with its project, commit and licence; they are downloaded when needed and not committed here.
+
+The tables in crates/mailslit/data hold the published assignments of bytes to characters in the
+Windows, ISO, KOI8 and Macintosh code pages, read out of the codecs of CPython by
+scripts/gen-codepages.py.
+
+The brand assets under assets/ are mailslit's own. Outlook and Windows are trademarks of Microsoft
+Corporation, which has nothing to do with this project.

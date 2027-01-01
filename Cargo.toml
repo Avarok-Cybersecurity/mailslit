@@ -1,0 +1,25 @@
+[workspace]
+members = ["crates/mailslit", "crates/mailslit-py"]
+default-members = ["crates/mailslit"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+license = "MIT OR Apache-2.0"
+authors = ["Thomas Braun"]
+repository = "https://github.com/Avarok-Cybersecurity/mailslit"
+homepage = "https://mailslit.avarok.net"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+# The tests read hundreds of thousands of damaged files. Overflow checks stay on.
+[profile.test]
+opt-level = 1

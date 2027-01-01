@@ -1,0 +1,23 @@
+[package]
+name = "mailslit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/mailslit"
+description = "Reads Outlook .msg files: people, dates, plain, HTML and RTF bodies, HTML out of RTF, attachments, embedded messages. No unsafe, no_std, no dependencies, runs in WebAssembly."
+readme = "README.md"
+keywords = ["outlook", "msg", "email", "rtf", "parser"]
+categories = ["email", "parser-implementations", "no-std", "wasm"]
+include = ["src/**/*", "data/*", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+
+[features]
+default = ["cjk"]
+# The code pages 932, 936, 949 and 950: 190 KB of tables.
+cjk = []
+
+[lints]
+workspace = true
