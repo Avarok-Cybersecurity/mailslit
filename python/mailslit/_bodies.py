@@ -7,7 +7,7 @@ import re
 import warnings
 from typing import TYPE_CHECKING
 
-from . import _html, _raw, _rtf, _save
+from . import _html, _rtf, _save
 from ._msg_file import MSGFile
 from ._targets import Target
 from .exceptions import IncompatibleOptionsError
@@ -124,7 +124,11 @@ class Saveable(MSGFile):
     @property
     def htmlBodyPrepared(self) -> bytes | None:
         """The HTML in one form, with the pictures of the message inside of it."""
-        return _html.prepared(self.htmlBody, self.attachments) if self.htmlBody else self.htmlBody
+        if not self.htmlBody:
+            return self.htmlBody
+        from . import _html_writer
+
+        return _html_writer.prepared(self.htmlBody, self.attachments)
 
     def injectHtmlHeader(self, prepared: bool = False) -> bytes:
         if not self.htmlBody:
@@ -157,7 +161,11 @@ class Saveable(MSGFile):
             html = (self.htmlBodyPrepared if preparedHtml else self.htmlBody) or b""
         else:
             html = self.injectHtmlHeader(preparedHtml)
-        return _html.with_charset(html, charset) if preparedHtml and charset else html
+        if not (preparedHtml and charset):
+            return html
+        from . import _html_writer
+
+        return _html_writer.with_charset(html, charset)
 
     def getSaveRtfBody(self, **_: Any) -> bytes:
         """The content of ``message.rtf``."""
@@ -224,6 +232,8 @@ class Saveable(MSGFile):
 
     def saveRaw(self, path: Any) -> None:
         """Writes ``raw.zip`` with every stream of the message into this folder."""
+        from . import _raw
+
         _raw.save(self, path)
 
     def asEmailMessage(self) -> Any:

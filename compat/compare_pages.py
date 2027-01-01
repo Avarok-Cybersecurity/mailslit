@@ -21,7 +21,7 @@ WIDTH = 620
 SHOWN_PAGES = 3
 #: Mails in which letters are missing, and why.
 OTHER_LETTERS = {
-    "HTMLBodyBinary_CP1251.msg": "wkhtmltopdf reads another code page than the mail has",
+    "HTMLBodyBinary_CP1251.msg": "extract-msg turns its HTML into UTF-8 twice",
     "tst_unicode.msg": "text in the code page that the RTF names",
     "attachment_msg_inlineImg.msg": "an arrow of the font Wingdings, which is a letter without it",
 }

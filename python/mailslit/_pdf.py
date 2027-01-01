@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import unicodedata
 import warnings
 
 from . import _html, _mailslit
@@ -14,6 +13,8 @@ class MissingFontWarning(UserWarning):
 
 def _script(character):
     """The writing that a character belongs to, by its name in Unicode."""
+    import unicodedata
+
     if unicodedata.category(character)[0] != "L":
         return "symbols and emoji"
     word = unicodedata.name(character, "other").partition(" ")[0].partition("-")[0]

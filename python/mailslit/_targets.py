@@ -7,8 +7,6 @@ the folder that the caller chose.
 from __future__ import annotations
 
 import os
-import zipfile
-from pathlib import Path
 
 _FORBIDDEN = '\\/:*?"<>|'
 _REMOVED = str.maketrans("", "", _FORBIDDEN + "\0")
@@ -79,6 +77,8 @@ class Folder:
     """A folder on the disk."""
 
     def __init__(self, path) -> None:
+        from pathlib import Path
+
         self.path = Path(path)
         self.reserved: set[str] = set()
 
@@ -179,10 +179,14 @@ class Target:
         self._own = None
 
     def __enter__(self):
+        from pathlib import Path
+
         path, archive = self._options.get("customPath", ""), self._options.get("zip")
         if not archive:
             return Folder(Path.cwd() / path)
         if isinstance(archive, (str, os.PathLike)):
+            import zipfile
+
             archive = self._own = zipfile.ZipFile(archive, "a")
         return Place(_Archive(archive), Path(path))
 

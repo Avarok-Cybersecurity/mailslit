@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import logging
-import random
-import string
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -42,6 +40,9 @@ class _Named(AttachmentBase):
 
     @cached_property
     def randomFilename(self) -> str:
+        import random
+        import string
+
         letters = random.choices(string.ascii_uppercase + string.digits, k=5)
         return f"UnknownFilename {''.join(letters)}.bin"
 

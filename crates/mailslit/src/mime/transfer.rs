@@ -2,15 +2,37 @@
 
 use alloc::vec::Vec;
 
-fn value_of(letter: u8) -> Option<u32> {
-    Some(u32::from(match letter {
-        b'A'..=b'Z' => letter - b'A',
-        b'a'..=b'z' => letter - b'a' + 26,
-        b'0'..=b'9' => letter - b'0' + 52,
-        b'+' => 62,
-        b'/' => 63,
-        _ => return None,
-    }))
+/// What is no letter of the alphabet. Values are below 64, so its highest bit tells it.
+const NONE: u8 = 0xFF;
+
+/// The value of each letter.
+const VALUES: [u8; 256] = {
+    let letters = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut values = [NONE; 256];
+    let mut at = 0;
+    while at < letters.len() {
+        values[letters[at] as usize] = at as u8;
+        at += 1;
+    }
+    values
+};
+
+fn value_of(letter: u8) -> u8 {
+    VALUES[usize::from(letter)]
+}
+
+/// Decodes groups of four letters from the start of `text`, and tells how many bytes they were.
+fn groups(text: &[u8], out: &mut Vec<u8>) -> usize {
+    let mut done = 0;
+    for four in text.chunks_exact(4) {
+        let [a, b, c, d] = [four[0], four[1], four[2], four[3]].map(value_of);
+        if (a | b | c | d) & 0x80 != 0 {
+            break;
+        }
+        out.extend_from_slice(&[a << 2 | b >> 4, b << 4 | c >> 2, c << 6 | d]);
+        done += 4;
+    }
+    done
 }
 
 /// Base64. Characters that do not belong there are skipped. Text whose length cannot be right is
@@ -19,18 +41,11 @@ pub(super) fn base64(text: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len() / 4 * 3 + 3);
     let (mut bits, mut count, mut pads) = (0_u32, 0, 0);
     let mut rest = text;
-    while let Some((&letter, after)) = rest.split_first() {
-        // Four letters in a row are the normal case.
-        if let (0, Some(four)) = (count, rest.get(..4)) {
-            if let [Some(a), Some(b), Some(c), Some(d)] =
-                [value_of(four[0]), value_of(four[1]), value_of(four[2]), value_of(four[3])]
-            {
-                let word = a << 18 | b << 12 | c << 6 | d;
-                out.extend_from_slice(&word.to_be_bytes()[1..]);
-                rest = &rest[4..];
-                continue;
-            }
+    while !rest.is_empty() {
+        if count == 0 {
+            rest = &rest[groups(rest, &mut out)..];
         }
+        let Some((&letter, after)) = rest.split_first() else { break };
         rest = after;
         if letter == b'=' {
             pads += 1;
@@ -39,9 +54,12 @@ pub(super) fn base64(text: &[u8]) -> Vec<u8> {
             }
             continue;
         }
-        let Some(value) = value_of(letter) else { continue };
+        let value = value_of(letter);
+        if value == NONE {
+            continue;
+        }
         pads = 0;
-        bits = bits << 6 | value;
+        bits = bits << 6 | u32::from(value);
         count += 1;
         if count == 4 {
             out.extend_from_slice(&bits.to_be_bytes()[1..]);
