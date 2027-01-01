@@ -19,7 +19,9 @@ impl FontSource for One {
 fuzz_target!(|data: &[u8]| {
     let mut document = Document::new(One(data.to_vec()));
     document.add_page(100.0, 100.0);
-    if let Some(picture) = Picture::read(data).filter(|picture| picture.width as u64 * picture.height as u64 <= 1 << 20) {
+    if let Some(picture) = Picture::read(data)
+        .filter(|picture| picture.width as u64 * picture.height as u64 <= 1 << 20)
+    {
         let picture = document.add_picture(&picture);
         document.picture(picture, Rect { x: 0.0, y: 0.0, width: 9.0, height: 9.0 });
     }

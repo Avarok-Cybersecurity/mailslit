@@ -19,6 +19,7 @@ from .exceptions import (
 )
 
 if TYPE_CHECKING:
+    from email.message import Message
     from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -153,12 +154,17 @@ class SignedAttachment(_save.SavedAttachment):
     hidden = False
     _is_file = True
 
-    def __init__(self, msg, part, data, name) -> None:
+    def __init__(self, msg, part) -> None:
         self.msg = msg
-        self.emailMessage = part
-        self.data = self.asBytes = data
-        self.name = self.longFilename = self.shortFilename = name
-        self.mimetype = part.get_content_type()
+        self._part = part
+        self.data = self.asBytes = part.content
+        self.name = self.longFilename = self.shortFilename = part.name
+        self.mimetype = part.type
+
+    @property
+    def emailMessage(self) -> Message:
+        """The part as an object of Python's ``email`` package."""
+        return self._part.message
 
     def __repr__(self) -> str:
         return f"<SignedAttachment {self.name!r}>"

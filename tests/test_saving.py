@@ -29,6 +29,7 @@ BAD_NAMES = [
     "file:///etc/passwd", "~/x", "-rf", "x" * 400, "\u00e9" * 300, "\u202etxt.exe", "a:b",
     "CON", "con.txt", "NUL.", "aux.tar.gz", "COM1", "lpt9.log", "message.txt", "MESSAGE.TXT",
     "header.txt", "\ud800", "x.", "a" * 250 + ".docx",
+    "a." + "e" * 400, "a\x01\x1fb", " .", "x. . ",
 ]  # fmt: skip
 
 
@@ -48,6 +49,14 @@ def test_a_name_stays_in_the_folder(name, tmp_path):
     assert len(found) == 3
     assert all(path.parent == inside / os.path.basename(folder) for path in found)
     assert (inside / os.path.basename(folder) / "message.txt").read_text().startswith("Subject")
+
+
+def test_names_that_windows_cannot_keep():
+    from mailslit._targets import windows_name
+
+    given = ["a\nb", "x.", "x. .", "...", "NUL", "nul.txt", "Com1 .x", "COM10", "a.NUL"]
+    kept = ["ab", "x", "x", "_", "_NUL", "_nul.txt", "_Com1 .x", "COM10", "a.NUL"]
+    assert [windows_name(name) for name in given] == kept
 
 
 @pytest.mark.parametrize("name", BAD_NAMES, ids=ascii)

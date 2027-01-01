@@ -26,7 +26,13 @@ def write(target, name, data):
 
 def main():
     for case in cases("msg-*.json"):
-        write("message", case["id"], build(case["recipe"]))
+        message = build(case["recipe"])
+        write("message", case["id"], message)
+        write("container", case["id"], message)
+        for attachment in case["recipe"].get("attachments", []):
+            for number, value in attachment.get("props", []):
+                if number == "37010102" and isinstance(value, dict) and "text" in value:
+                    write("mime", case["id"], value["text"].encode())
     for case in cases("rtf-*.json"):
         rtf = case["rtf"].encode("latin-1")
         write("rtf", case["id"], rtf)

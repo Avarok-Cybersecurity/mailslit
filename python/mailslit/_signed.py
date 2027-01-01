@@ -9,9 +9,12 @@ from . import _codecs, _mailslit
 from ._message import MessageBase
 from .attachments import Attachment, SignedAttachment
 from .enums import DeencapType, ErrorBehavior
-from .exceptions import LimitExceededError, StandardViolationError
+from .exceptions import StandardViolationError
 
 if TYPE_CHECKING:
+    from email.message import Message
+    from typing import Any
+
     from .attachments import AttachmentBase
 
 _BEFORE = (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ('"', "&quot;"), ("'", "&#x27;"))
@@ -27,8 +30,6 @@ class MessageSignedBase(MessageBase):
     @cached_property
     def _parts(self):
         """The leaves of the mail, those of the outer levels first."""
-        from email import message_from_bytes
-
         mails = [a.data for a in self.rawAttachments if isinstance(a, Attachment)]
         tolerant = self.errorBehavior & ErrorBehavior.STANDARDS_VIOLATION
         if not tolerant and (len(mails) != 1 or len(self.rawAttachments) != 1):
@@ -36,21 +37,7 @@ class MessageSignedBase(MessageBase):
                 "Signed messages without exactly 1 (regular) attachment constitute a violation "
                 "of the standard."
             )
-        try:
-            level, leaves = [message_from_bytes(mail) for mail in mails[:1]], []
-        except RecursionError:
-            raise LimitExceededError(
-                "too much for this reader: parts of a mail inside parts"
-            ) from None
-        while level:
-            inner = []
-            for part in level:
-                if part.get_content_maintype() == "multipart" and part.is_multipart():
-                    inner += part.get_payload()
-                else:
-                    leaves.append(part)
-            level = inner
-        return leaves
+        return [Part(mail, *row) for mail in mails[:1] for row in _mailslit.mime_parts(mail)]
 
     def _start(self) -> None:
         super()._start()
@@ -59,18 +46,11 @@ class MessageSignedBase(MessageBase):
 
     @cached_property
     def attachments(self) -> tuple[AttachmentBase | SignedAttachment, ...]:
-        found = []
-        for part in self._parts:
-            name = part.get_filename()
-            if name is not None:
-                found.append(SignedAttachment(self, part, _content(part), _header_text(name)))
-        return tuple(found)
+        return tuple(SignedAttachment(self, part) for part in self._parts if part.name is not None)
 
     def _inline(self, kind):
         return [
-            part
-            for part in self._parts
-            if part.get_content_type() == kind and part.get_content_disposition() != "attachment"
+            part for part in self._parts if part.type == kind and part.disposition != "attachment"
         ]
 
     @cached_property
@@ -78,15 +58,15 @@ class MessageSignedBase(MessageBase):
         parts = self._inline("text/plain")
         if not parts:
             return None
-        charset = parts[-1].get_content_charset("us-ascii")
-        raw = _content(parts[-1])
+        charset = parts[-1].charset or "us-ascii"
+        raw = parts[-1].content
         text = _codecs.named_text(raw, charset)
         return str(raw, "us-ascii", "replace") if text is None else text
 
     @cached_property
     def signedHtmlBody(self) -> bytes | None:
         parts = self._inline("text/html")
-        return _content(parts[-1]) if parts else b""
+        return parts[-1].content if parts else b""
 
     @cached_property
     def body(self) -> str | None:
@@ -113,12 +93,43 @@ class MessageSignedBase(MessageBase):
         return f"<html><body>{text}</body></head>".encode("utf-8", "replace")
 
 
-def _content(part):
-    if part.is_multipart():  # An attached mail: a message inside the message.
-        return b"".join(inner.as_bytes() for inner in part.get_payload())
-    return part.get_payload(decode=True) or b""
+class Part:
+    """A part of a mail without parts of its own."""
 
+    def __init__(self, mail, type, disposition, charset, name, content, place) -> None:
+        self.type = type
+        self.disposition = disposition
+        self.charset = charset
+        self._mail = mail
+        self._name = name
+        self._content = content
+        self._place = place
 
-def _header_text(value):
-    """A value of a MIME header with its encoded words decoded."""
-    return _mailslit.header_field(f"X: {value}", "X")
+    @cached_property
+    def message(self) -> Message:
+        """The part, read by Python's package."""
+        from email import message_from_bytes
+
+        start, end = self._place
+        return message_from_bytes(self._mail[start:end])
+
+    @cached_property
+    def content(self) -> bytes:
+        if self._content is not None:
+            return self._content
+        message: Any = self.message
+        if message.is_multipart():  # An attached mail: a message inside the message.
+            return b"".join(inner.as_bytes() for inner in message.get_payload())
+        return message.get_payload(decode=True) or b""
+
+    @cached_property
+    def name(self) -> str | None:
+        """The name of the file with its encoded words decoded."""
+        name = self._name
+        if isinstance(name, tuple):
+            raw, charset = name
+            try:
+                name = raw.decode(charset or "us-ascii", "replace").strip()
+            except LookupError:
+                name = raw.decode("latin-1").strip()
+        return None if name is None else _mailslit.header_field(f"X: {name}", "X")

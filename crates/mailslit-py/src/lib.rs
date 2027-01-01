@@ -4,6 +4,7 @@
 
 mod file;
 mod fonts;
+mod mime;
 mod pdf;
 mod text;
 mod write;
@@ -31,6 +32,8 @@ fn raise(py: Python<'_>, error: Error) -> PyErr {
 mod _mailslit {
     #[pymodule_export]
     use super::file::{File, Properties};
+    #[pymodule_export]
+    use super::mime::mime_parts;
     #[pymodule_export]
     use super::pdf::html_to_pdf;
     #[pymodule_export]

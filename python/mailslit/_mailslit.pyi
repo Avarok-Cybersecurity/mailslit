@@ -22,6 +22,18 @@ class Properties:
     def value(self, file: File, id: int) -> tuple[int, Any] | None: ...
     def entries(self) -> list[tuple[int, int, int, Any, bytes]]: ...
 
+def mime_parts(
+    mail: bytes,
+) -> list[
+    tuple[
+        str,
+        str | None,
+        str | None,
+        str | tuple[bytes, str | None] | None,
+        bytes | None,
+        tuple[int, int],
+    ]
+]: ...
 def write_compound(
     rows: list[tuple[str, int, bytes | None, bytes, int, int, int]],
 ) -> bytes: ...

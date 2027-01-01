@@ -14,8 +14,11 @@ _FORBIDDEN = '\\/:*?"<>|'
 _REMOVED = str.maketrans("", "", _FORBIDDEN + "\0")
 #: Names that Windows gives to devices, with any extension.
 _DEVICES = {"CON", "PRN", "AUX", "NUL", *(f"{d}{n}" for d in ("COM", "LPT") for n in range(1, 10))}
+_CONTROLS = str.maketrans("", "", "".join(map(chr, range(32))))
 _MOST_COPIES = 100
 _LONGEST_BYTES = 255
+#: What is longer is no extension.
+_LONGEST_ENDING = 64
 
 
 def checked(name):
@@ -32,6 +35,22 @@ def cleaned(name):
     return name.translate(_REMOVED).strip()
 
 
+def windows_name(name):
+    """The name as Windows can keep it: no controls, no dot or space at the end, and no device."""
+    name = name.translate(_CONTROLS).rstrip(". ") or "_"
+    return f"_{name}" if name.partition(".")[0].rstrip().upper() in _DEVICES else name
+
+
+def _possible(name):
+    return windows_name(name) if os.name == "nt" else name
+
+
+def _split(name):
+    """The name without its extension, and the extension."""
+    stem, ending = os.path.splitext(name)
+    return (name, "") if len(os.fsencode(ending)) > _LONGEST_ENDING else (stem, ending)
+
+
 def _fits(stem, ending, number):
     """The name with its number, in no more bytes than file systems take."""
     ending = f" ({number}){ending}" if number > 1 else ending
@@ -42,9 +61,8 @@ def _fits(stem, ending, number):
 
 def _names(name):
     """The name, and what to try when it is taken. ``.`` and ``..`` are never free."""
-    stem, ending = os.path.splitext(name)
-    if os.name == "nt" and stem.partition(".")[0].rstrip().upper() in _DEVICES:
-        stem = f"_{stem}"
+    name = _possible(name)
+    stem, ending = _split(name)
     first = 2 if name.strip(".") == "" and len(name) < 3 else 1
     return (_fits(stem, ending, number) for number in range(first, _MOST_COPIES))
 
@@ -53,7 +71,7 @@ def shortened(name, longest):
     """Cuts a file name and keeps its extension."""
     if len(name) <= longest:
         return name
-    stem, ending = os.path.splitext(name)
+    stem, ending = _split(name)
     return stem[: longest - len(ending)] + ending
 
 
@@ -66,6 +84,7 @@ class Folder:
 
     def inner(self, name):
         """A new folder in this one."""
+        name = _possible(name)
         for free in (f"{name} ({n})" if n > 1 else name for n in range(1, _MOST_COPIES)):
             try:
                 target = self.path / free

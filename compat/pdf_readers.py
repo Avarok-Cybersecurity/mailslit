@@ -68,12 +68,12 @@ PAIR = re.compile("\u0644\u0627|\u0627\u0644")
 
 def orders(reader, line):
     """The orders in which a reader may give a line: as it is read, and, if it runs from right to
-    left, as it stands on the page. pypdf turns the letters of each word, but not the words."""
+    left, for some also with its words as they stand on the page, each word being right."""
     if not any(unicodedata.bidirectional(c) in ("R", "AL") for c in line):
         return {simple(line)}
     words = [PAIR.sub("&", simple(word)) for word in re.sub(r"[()]", "", line).split()]
     logical = "".join(words)
-    return {logical, "".join(reversed(words)) if reader == "pypdf" else logical[::-1]}
+    return {logical, *(["".join(reversed(words))] if reader in ("MuPDF", "pypdf") else [])}
 
 
 def finds(reader, text, line):
