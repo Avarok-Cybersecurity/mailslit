@@ -5,7 +5,7 @@ RTF, attachments, messages inside messages, named properties.
 
 ```toml
 [dependencies]
-mailslit = "=0.1.0"
+mailslit = "=0.2.0"
 ```
 
 ```rust,no_run
@@ -24,13 +24,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 - No dependencies, no `unsafe`, `no_std` with `alloc`, runs in WebAssembly, Rust 1.82 or newer.
 - Made for files that strangers send: a damaged file is an error, never a panic, and `Limits` bounds size and depth.
-- It only reads. It does not write `.msg` files, check signatures, or clean HTML.
+- It reads signed mails (`mime`) and writes compound files. It does not check signatures or clean HTML.
 - Names of attachments come from the sender. Never use one as a path.
 - The lower layers are public too: `cfb::Container` for any compound file, `rtf::decompress` and `rtf::unwrap` for RTF.
 - The feature `cjk`, on by default, adds 190 KB of tables for the Chinese, Japanese and Korean code pages.
 
-The same reader is the Python package [`mailslit`](https://pypi.org/project/mailslit/), which has the reading API of
-extract-msg. Benchmarks, proof and known limits are in the
+The same reader is the Python package [`mailslit`](https://pypi.org/project/mailslit/), which has the API of
+extract-msg, saves mails as PDF, HTML, text or JSON, and has a command line. Benchmarks, proof and known limits are in the
 [repository](https://github.com/Avarok-Cybersecurity/mailslit).
 
 Licensed under either of Apache License, Version 2.0 or MIT license at your option.

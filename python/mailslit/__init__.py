@@ -20,7 +20,7 @@ from .recipient import Recipient
 # A program decides what it shows of the records; without a decision nothing is printed.
 _logging.getLogger(__name__).addHandler(_logging.NullHandler())
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "Attachment", "AttachmentBase", "MSGFile", "MSGPath", "Message",

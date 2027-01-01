@@ -1,6 +1,6 @@
 # Dependencies
 
-Counted on 31 December 2026 for 64-bit Linux, on all levels.
+Counted on 1 January 2027 for 64-bit Linux, on all levels.
 
 | | packages besides itself |
 |---|---:|
@@ -33,9 +33,14 @@ build time that do not end up in the result: `heck`, `proc-macro2`, `pyo3-build-
 the build tool `maturin`.
 
 What was written here instead: the compound file, the properties, compressed RTF, getting HTML out of
-RTF, and the tables of code pages.
+RTF, the tables of code pages, the MIME reader for signed mails, the layout of HTML on pages, and the PDF writer with
+its readers for fonts and pictures. extract-msg needs the program wkhtmltopdf for PDF files, which brings a browser engine
+of its own; it is not among the 21.
+
+`generateRtf()` of a picture that was pasted into a mail uses Pillow if you have installed it. Nothing else does, and the
+package does not ask for it.
 
 Releases are published from [`release.yml`](../.github/workflows/release.yml) by trusted publishing:
 PyPI and crates.io accept them from that workflow alone, without a stored token. An exact pin
-(`mailslit==0.1.0`) means that no later version reaches you before you choose it. The crates in a wheel are
+(`mailslit==0.2.0`) means that no later version reaches you before you choose it. The crates in a wheel are
 those of `Cargo.lock` at its tag.
