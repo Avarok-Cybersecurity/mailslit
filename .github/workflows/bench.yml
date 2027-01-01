@@ -5,6 +5,9 @@ name: Benchmarks
 
 on:
   workflow_dispatch:
+  # A change of the benchmark shows that it still runs.
+  pull_request:
+    paths: [".github/workflows/bench.yml", "bench/*.py"]
 
 permissions:
   contents: read
