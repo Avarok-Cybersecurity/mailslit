@@ -78,3 +78,15 @@ fn a_huge_claim_is_refused() {
     file[16..24].copy_from_slice(&[0, 0, 0xff, 0xff, 0, 0, 0xff, 0xff]);
     assert_eq!(Picture::read(&file), None);
 }
+
+#[test]
+fn a_palette_that_ends_within_a_colour_is_refused() {
+    let mut file = file!("palette.bmp").1.to_vec();
+    let start = u32_le(&file, 10).unwrap() as usize;
+    file[start..].fill(0);
+    for left in 0..8 {
+        let header = (file.len() - 14 - left) as u32;
+        file[14..18].copy_from_slice(&header.to_le_bytes());
+        assert_eq!(Picture::read(&file).is_some(), left >= 3, "{left}");
+    }
+}

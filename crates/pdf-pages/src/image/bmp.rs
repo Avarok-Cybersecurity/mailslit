@@ -25,10 +25,10 @@ pub(super) fn read(file: &[u8]) -> Option<Picture> {
             } else {
                 let index =
                     data[x * bits / 8] >> (8 - bits - x * bits % 8) & (((1u16 << bits) - 1) as u8);
-                colors.get(usize::from(index) * 4..)?
+                colors.get(usize::from(index) * 4..)?.get(..3)?
             };
             let to = (y * width + x) * 4;
-            rgba[to..to + 3].copy_from_slice(&[color[2], color[1], *color.first()?]);
+            rgba[to..to + 3].copy_from_slice(&[color[2], color[1], color[0]]);
         }
     }
     Some(Picture::from_rgba(width as u32, rows as u32, &rgba))

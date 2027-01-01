@@ -1,7 +1,9 @@
 """The reader for the mail inside signed messages, against Python's ``email`` package."""
 
 import random
+import re
 from email import message_from_bytes, utils
+from unittest import mock
 
 import pytest
 
@@ -32,8 +34,8 @@ BODIES = (
 )  # fmt: skip
 
 
-#: What stands behind the padding is ignored by some versions of Python, and read by others.
-AFTER_PADDING = b"a=C3=A9 =XY==20=\n="
+#: Text behind the padding of base64. Some versions of Python read on there, and others do not.
+AFTER_PADDING = re.compile(r"=[^A-Za-z0-9+/]*[A-Za-z0-9+/]")
 
 
 def a_mail(pick, depth=0):
@@ -49,16 +51,14 @@ def a_mail(pick, depth=0):
         lines.append(b"content-type:" + pick.choice((b" ", b"", b"\t")) + pick.choice(TYPES))
     if pick.random() < 0.4:
         lines.append(b"Content-Disposition: " + pick.choice(DISPOSITIONS))
-    body = pick.choice(BODIES)
-    encoding = pick.choice(ENCODINGS)
-    if pick.random() < 0.6 and (body != AFTER_PADDING or encoding.lower() != b"base64"):
-        lines.append(b"Content-Transfer-Encoding: " + encoding)
+    if pick.random() < 0.6:
+        lines.append(b"Content-Transfer-Encoding: " + pick.choice(ENCODINGS))
     pick.shuffle(lines)
     if pick.random() < 0.05:
         lines.insert(0, b"From someone")
     text = b"".join(line + end for line in lines) + (end if pick.random() < 0.95 else b"no header")
     if not inner:
-        return text + body
+        return text + pick.choice(BODIES)
     text += pick.choice((b"", b"preamble" + end))
     for _ in range(pick.randrange(1, 4)):
         text += b"--" + boundary + pick.choice((b"", b"", b" \t")) + end + a_mail(pick, depth + 1)
@@ -78,7 +78,10 @@ def expected(mail):
             name = part.get_param("filename", None, "content-disposition")
             name = part.get_param("name", None, "content-type") if name is None else name
             content = None
-            if part.get_content_maintype() != "message":
+            is_base64 = str(part.get("Content-Transfer-Encoding", "")).lower() == "base64"
+            if is_base64 and AFTER_PADDING.search(str(part.get_payload())):
+                content = mock.ANY
+            elif part.get_content_maintype() != "message":
                 content = part.get_payload(decode=True)
             found.append(
                 (
