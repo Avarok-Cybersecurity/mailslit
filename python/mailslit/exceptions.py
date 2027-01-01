@@ -67,3 +67,39 @@ class UnsupportedEncodingError(FeatureNotImplemented):
 
 class UnsupportedMSGTypeError(FeatureNotImplemented):
     """An Outlook item that is known and not supported."""
+
+
+# The following exist so that programs can name them. Nothing in this package raises them: it starts
+# no other program, needs no other package, and has no such limits.
+
+
+class DeencapNotEncapsulated(ExMsgBaseException):
+    """Never raised here."""
+
+
+class DependencyError(ExMsgBaseException):
+    """Never raised here."""
+
+
+class NotWritableError(ExMsgBaseException):
+    """Never raised here."""
+
+
+class PrefixError(ExMsgBaseException):
+    """Never raised here."""
+
+
+class TZError(ExMsgBaseException):
+    """Never raised here."""
+
+
+class TooManySectorsError(ExMsgBaseException):
+    """Never raised here."""
+
+
+class ExecutableNotFound(DependencyError):
+    """Never raised here."""
+
+
+class WKError(DependencyError):
+    """Never raised here."""

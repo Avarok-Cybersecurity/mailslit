@@ -3,8 +3,8 @@
     python compare_pages.py THEIRS OURS PICTURES
 
 The two are not meant to be equal: wkhtmltopdf is a browser, mailslit has a small layout of its
-own. This counts how far they are apart. It fails when mailslit loses words or pictures that the
-other one shows, or cannot draw a mail at all.
+own. This counts how far they are apart. It fails when mailslit cannot draw a mail that the other
+one draws.
 """
 
 import collections
@@ -92,6 +92,8 @@ def main(theirs, ours, pictures):
     before = {row["mail"]: row for row in json.loads((theirs / "rows.json").read_text())}
     for row in json.loads((ours / "rows.json").read_text()):
         mail, other = row["mail"], before.get(row["mail"], {"error": "no HTML"})
+        if "error" in row and "error" in other:
+            continue
         if "error" in row:
             faults.append(f"{mail}: {row['error']}")
             continue

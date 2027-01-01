@@ -44,6 +44,10 @@ _LISTS = {
     "th": _LIST | {"headers"}, "form": _LIST | {"accept-charset"}, "object": _LIST | {"archive"},
 }  # fmt: skip
 
+#: Conditions of Outlook outside of comments, such as ``<![if !vml]>``. Versions of Python differ
+#: in what they take them for, so they become ``<?if !vml?>`` before; browsers ignore both.
+_CONDITION = re.compile(r"(<!--.*?-->)|<!\[([^\]>]*)\]>", re.DOTALL)
+
 
 def decoded(html):
     """The text of an HTML body, by its mark, by what it says of itself, or by what fits."""
@@ -176,15 +180,13 @@ class _Writer(HTMLParser):
         self._as_it_is(f"<!{decl}>\n")
 
     def unknown_decl(self, data):
-        # Conditions of Outlook, such as ``<![if !vml]>``. Browsers take both forms for a comment.
-        is_text = data.startswith("CDATA[")
-        self._as_it_is(f"<![{data}]]>" if is_text else f"<?{data}?>")
+        self._as_it_is(f"<![{data}]]>")
 
     def handle_pi(self, data):
         self._as_it_is(f"<?{data}>")
 
     def write(self, html):
-        self.feed(html)
+        self.feed(_CONDITION.sub(lambda found: found[1] or f"<?{found[2]}?>", html))
         self.close()
         self._end_text()
         self._close(None)

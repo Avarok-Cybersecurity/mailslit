@@ -79,7 +79,8 @@ def expected(mail):
             name = part.get_param("name", None, "content-type") if name is None else name
             content = None
             is_base64 = str(part.get("Content-Transfer-Encoding", "")).lower() == "base64"
-            if is_base64 and AFTER_PADDING.search(str(part.get_payload())):
+            # Before Python 3.12, get_payload() stumbles over a charset with a language.
+            if is_base64 and AFTER_PADDING.search(str(part._payload)):
                 content = mock.ANY
             elif part.get_content_maintype() != "message":
                 content = part.get_payload(decode=True)
