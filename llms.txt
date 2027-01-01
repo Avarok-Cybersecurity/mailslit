@@ -52,7 +52,7 @@ Every function and difference: docs/COMPAT.md.
 
 ## How equal results are proven
 
-- 181 test mails of 14 public projects are read by both packages in CI, and about 92,000 values compared.
+- 181 test mails of 14 public projects are read and saved by both packages in CI; 142,778 values and every saved file are compared.
 - 622 recorded messages and 1,054 recorded pieces of RTF are replayed in CI; 27 and 274 of them have a named, deliberate difference.
 - Damaged files, random changes and two fuzz targets look for panics and runaway memory.
 

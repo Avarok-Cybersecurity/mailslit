@@ -59,6 +59,10 @@ with mailslit.openMsg("offer.msg") as msg:
     pdf = msg.getSavePdfBody()  # only the bytes
 ```
 
+The first page of such a PDF file, from a mail made up for this picture ([script](scripts/gen-page.py)):
+
+<img src="assets/page.png" alt="A page with the sender and subject on top, a red headline with round corners, a table of three items, a list and a green button" width="520">
+
 Or from the command line, for many at once:
 
 ```sh
@@ -145,7 +149,7 @@ Next to python-oxmsg 0.0.2, with what it offers (subject, sender, date, text, at
   wkhtmltopdf, and [some CSS](docs/COMPAT.md#pdf) is not drawn. Letters for which no font is found become empty boxes, and a
   warning names them.
 - **Test mails are not your mails.** They are small, and many were chosen because they are odd.
-- **"The same values" means tested values.** 181 mails, about 92,000 values and 1,676 recorded cases. That is evidence, not
+- **"The same values" means tested values.** 181 mails, 142,778 values, every saved file, and 2,139 recorded cases. That is evidence, not
   a proof. 27 of the 622 recorded messages and 274 of the recorded pieces of RTF, most of them odd on purpose, give another
   result; [docs/COMPAT.md](docs/COMPAT.md) says where and why.
 - **Nothing is verified or cleaned.** Senders can lie, signatures are not checked, and HTML bodies can hold scripts.

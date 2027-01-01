@@ -14,7 +14,7 @@ applicationSubCategory = "Python package and Rust library"
 
 [hero]
 headline = "Outlook mails in Python, without the GPL and without 21 packages."
-lede = "Reads .msg files with the names and values of {replaces.name}: people, dates, text, the HTML that hides inside RTF, attachments and messages inside messages. It only reads. MIT OR Apache-2.0, safe Rust inside."
+lede = "Reads .msg files with the names and values of {replaces.name}: people, dates, text, the HTML that hides inside RTF, attachments and messages inside messages. Saves them as PDF, HTML or text. MIT OR Apache-2.0, safe Rust inside."
 actions = [
   { label = "Get started", href = "/#quick-start" },
   { label = "See the benchmarks", href = "/#benchmarks" },
@@ -35,7 +35,7 @@ from = { file = "bench/results/2027-01-01-amd-epyc-7763-64-core-processor.jsonl"
 [[stats]]
 label = "values compared"
 sub = "of 181 public mails, with extract-msg 0.60.2, on every change"
-value = "92,000"
+value = "142,778"
 
 [[stats]]
 label = "other Python packages"
