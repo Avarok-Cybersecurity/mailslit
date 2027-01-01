@@ -63,10 +63,13 @@ def simple(text):
 
 
 def finds(text, line):
-    """Some readers give words from right to left, or their letters, in the order in which they stand on the page."""
+    """Some readers give what runs from right to left in the order in which it stands on the page:
+    the words, the letters, or only the two letters that Arabic draws as one sign (lam and alef)."""
     if any(unicodedata.bidirectional(c) in ("R", "AL") for c in line):
-        words = re.sub(r"[()]", "", line).split()
-        return all(simple(word) in text or simple(word)[::-1] in text for word in words)
+        pair = re.compile("\u0644\u0627|\u0627\u0644")
+        text = pair.sub("&", text)
+        words = [pair.sub("&", simple(word)) for word in re.sub(r"[()]", "", line).split()]
+        return all(word in text or word[::-1] in text for word in words)
     return simple(line) in text
 
 
