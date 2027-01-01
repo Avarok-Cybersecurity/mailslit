@@ -41,5 +41,10 @@ with `/` at the end is an empty folder.
 | `format-text` | header lines, `message.txt`, `header.txt`, JSON |
 | `format-html`, `format-prepared`, `format-rtf` | injection of the header block; prepared HTML |
 | `format-raw`, `format-email` | members of `raw.zip`; `asEmailMessage()` (`{"email": text}`, boundaries numbered) |
+| `items-properties-calendar`, `items-properties-other` | every property of each item class set at once; text values are the attribute names |
+| `items-absent` | the same attributes with nothing set |
+| `items-enums` | numbers that are no member |
+| `items-structures` | recurrence, time zone, entry ids, card, report tag |
+| `items-calendar`, `items-other` | header lines, JSON and text of each class; class-specific rules |
 
 **Time zone:** the run used `TZ=Europe/Berlin`. `date`, `receivedTime`, `createdAt` and the built `Date` header depend on it.

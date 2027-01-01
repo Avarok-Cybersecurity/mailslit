@@ -82,9 +82,8 @@ def plain(value, cwd):
         for number, boundary in enumerate(known, 1):
             text = text.replace(boundary, "BOUNDARY%d" % number)
         return {"email": name_of(text)}
-    names = [n for n in dir(type(value)) if not n.startswith("_")
-             and isinstance(getattr(type(value), n), property)]
-    if names and "extract_msg.structures" in type(value).__module__ + str(type(value)):
+    if hasattr(value, "toBytes"):  # a structure
+        names = [n for n in dir(value) if not n.startswith("_") and n != "toBytes" and not callable(getattr(type(value), n, None))]
         return {"object": type(value).__name__, **{n: attempt(lambda n=n: sub(getattr(value, n))) for n in names}}
     return {"object": type(value).__name__}
 

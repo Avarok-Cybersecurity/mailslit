@@ -40,6 +40,7 @@ arguments and input; the program itself was not installed.
 - Test files of Apache POI (Apache-2.0, https://github.com/apache/poi) were opened with the target to check the rules. None of
   their content is reproduced.
 - Parts 06 to 10 were recorded with the same versions in a new environment, on macOS; other public test messages were used to check the rules, and nothing of them is reproduced.
+- Part 08: property names and numbers are from [MS-OXPROPS] (2025-05-20). Each was put into a synthetic file, and the attribute that changed was noted. Attribute and member names come from `dir()` and the enumerations at run time.
 
 ## Not used
 
