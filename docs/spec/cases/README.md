@@ -28,6 +28,8 @@ Run by `tools/runcase.py`, which compares (`runcase.py MODULE FILE...`) or recor
 `before`: files that exist at the start. `calls`: `[attribute path]` reads, `[path, {keywords}, positional...]` calls. Arguments: `{"Path": ...}`, `{"ZipFile": name, "mode": ...}`,
 `{"BytesIO": 1}`. `expect.returns` has one value per call, then the content of each `BytesIO`. `expect.files` is every file afterwards; a name
 with `/` at the end is an empty folder.
+- Without `recipe` the calls go to a new `OleWriter(**options)`. `{"b64": ...}` is a bytes argument, `{"Msg": recipe}` an opened message. With `"entries": true` a written
+  compound file also has `entries`: path (empty for the root) to class id, state bits, creation and modification time.
 - `$CWD` stands for the directory of the case, also inside files. Files outside of it begin with `$CWD/../../`.
 - Files and bytes: text; `{"b64"}`; `{"len", "sha256"}` from 4000 bytes on; `{"zip": [[name, content], ...]}` in order; `{"cfb": {stream: content}}` for compound files.
 - `{"tuple": [...]}`, `{"list"}`, `{"dict": [[key, value], ...]}`, `{"enum"}`, `{"flags", "value"}`, `{"datetime"}`, `{"timedelta": seconds}`; `{"object": class, attribute: value, ...}` for structures.
@@ -46,6 +48,8 @@ with `/` at the end is an empty folder.
 | `items-enums` | numbers that are no member |
 | `items-structures` | recurrence, time zone, entry ids, card, report tag |
 | `items-calendar`, `items-other` | header lines, JSON and text of each class; class-specific rules |
+| `write-export` | `export()` and `exportBytes()` |
+| `write-olewriter` | `OleWriter` |
 
 ## `cli-*.json`: the command line
 
