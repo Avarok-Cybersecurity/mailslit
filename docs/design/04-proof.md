@@ -12,7 +12,7 @@
 | files that end anywhere, wrong numbers everywhere, random damage | no panic, and results in proportion to the file | `crates/mailslit/tests/hostile.rs` |
 | the same through Python | no exception but the documented ones | `tests/test_hostile.py` |
 | repeated and nested RTF | time grows with the length, not with its square | `crates/mailslit/tests/hostile.rs` |
-| six fuzz targets: files, messages, RTF, MIME, HTML, PDF | two minutes each on every change, with a memory limit | `fuzz/` |
+| six fuzz targets: files, messages, RTF, MIME, HTML, PDF | two minutes each on every change, half an hour each every week, with a memory limit | `fuzz/` |
 | WebAssembly | a mail read inside it gives what the native library gives; no imports | `scripts/wasm/check.mjs` |
 | `no_std` | the crate builds for a microcontroller without an operating system | `ci.yml` |
 

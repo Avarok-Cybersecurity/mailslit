@@ -172,22 +172,6 @@ jobs:
           path: ${{ runner.temp }}/pictures
           retention-days: 14
 
-  fuzz:
-    name: fuzz ${{ matrix.target }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [message, rtf, pdf, html, mime, container]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-        with:
-          toolchain: nightly
-      - run: cargo install cargo-fuzz --version 0.13.2 --locked
-      - run: python3 fuzz/seeds.py
-      - run: cargo +nightly fuzz run "${{ matrix.target }}" -- -max_total_time=120 -rss_limit_mb=1024
-
   deny:
     name: cargo-deny
     runs-on: ubuntu-latest

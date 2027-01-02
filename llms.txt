@@ -54,7 +54,7 @@ Every function and difference: docs/COMPAT.md.
 
 - 181 test mails of 14 public projects are read and saved by both packages in CI; 142,778 values and every saved file are compared.
 - 622 recorded messages and 1,054 recorded pieces of RTF are replayed in CI; 27 and 274 of them have a named, deliberate difference.
-- Damaged files, random changes and two fuzz targets look for panics and runaway memory.
+- Damaged files, random changes and six fuzz targets look for panics and runaway memory.
 
 ## Docs
 
