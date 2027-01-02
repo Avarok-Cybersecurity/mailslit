@@ -117,3 +117,20 @@ fn only_pixels_beyond_the_size_of_the_file_need_more() {
     assert_eq!(left.take(64, 1, 1), Some(64));
     assert_eq!(left.take(65, 1, 1), None);
 }
+
+#[test]
+fn a_picture_that_claims_more_than_its_data_can_hold_is_refused() {
+    let file = file!("few-bytes.png").1;
+    let mut left = Allowance::for_a_mail();
+    assert_eq!(Picture::read(file, &mut left), Err(Refused::TooLarge));
+    assert_eq!(left, Allowance::for_a_mail());
+}
+
+#[test]
+fn a_picture_that_was_cut_off_keeps_what_it_has() {
+    let file = file!("rgba.png").1;
+    let at = file.windows(4).position(|part| part == b"IDAT").unwrap();
+    let length = u32::from_be_bytes(file[at - 4..at].try_into().unwrap()) as usize;
+    let cut = read(&file[..at + 4 + length / 2]).unwrap();
+    assert_eq!((cut.width, cut.height), (13, 11));
+}

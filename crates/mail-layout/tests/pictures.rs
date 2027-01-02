@@ -41,3 +41,23 @@ fn a_picture_is_stored_once_and_what_is_too_large_is_named() {
     let words: String = strip.items.iter().map(letters).collect();
     assert_eq!(words.replace(' ', "").matches("[pictureleftout:toolarge]").count(), 3, "{words}");
 }
+
+#[test]
+fn many_pictures_of_few_bytes_end_at_the_allowance() {
+    struct Many;
+    impl Pictures for Many {
+        /// A GIF of 43 bytes that claims 40 million pixels and has one; each address has another file.
+        fn find(&self, address: &str) -> Option<Vec<u8>> {
+            let number: u16 = address.strip_prefix("cid:")?.parse().ok()?;
+            let mut file = b"GIF89a\x40\x1f\x88\x13\x80\0\0".to_vec();
+            file.extend([0; 4].into_iter().chain(number.to_le_bytes()));
+            file.extend(b",\0\0\0\0\x01\0\x01\0\0\x02\x02\x4c\x01\0;");
+            Some(file)
+        }
+    }
+    let html: String = (0..1000).map(|at| format!("<img src='cid:{at}'>")).collect();
+    let content = Content { pictures: &Many, ..content(&html) };
+    let all = Allowance::for_a_mail();
+    let pdf = to_pdf(&FlowEngine, &content, Paper::A4, Document::new((), all), &About::default());
+    assert_eq!((pdf.too_large, all.pixels - pdf.allowance.pixels), (998, 80_000_000));
+}
