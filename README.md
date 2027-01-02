@@ -35,7 +35,7 @@ size and depth. PDF files are drawn by mailslit itself: no browser, no other pro
 ## Quick start
 
 ```sh
-pip install mailslit==0.2.0
+pip install mailslit==0.2.1
 ```
 
 ```python
@@ -73,7 +73,7 @@ In Rust:
 
 ```toml
 [dependencies]
-mailslit = "=0.2.0"
+mailslit = "=0.2.1"
 ```
 
 ```rust
@@ -93,7 +93,7 @@ The pin is exact, so no later version reaches you before you choose it:
 
 ```diff
 - extract-msg==0.60.2
-+ mailslit==0.2.0
++ mailslit==0.2.1
 ```
 
 ```diff
@@ -173,6 +173,7 @@ Next to python-oxmsg 0.0.2, with what it offers (subject, sender, date, text, at
 - **PDF.** A small engine sets paragraphs, lists, tables and pictures on pages, and a PDF writer stores them. Both are in this
   repository, in safe Rust, without dependencies. Text can be searched and copied.
 - **Limits.** All streams together can't claim more than four times the file. RTF unpacks to 256 MB at most. Messages nest 64 deep.
+  The pictures of one mail, with those of the mails in it, unpack to 512 million pixels at most.
 
 Design notes: [docs/DESIGN.md](docs/DESIGN.md).
 

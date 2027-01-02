@@ -61,7 +61,15 @@ impl Engine for FlowEngine {
     }
 }
 
-/// A picture of the mail, once it has been looked for.
+/// What was found at the address of a picture.
+#[derive(Clone, Copy)]
+enum Found {
+    Picture(Shown),
+    TooLarge,
+    Nothing,
+}
+
+/// A picture of the mail in its own size.
 #[derive(Clone, Copy)]
 struct Shown {
     id: PictureId,
@@ -83,7 +91,7 @@ struct Flow<'a> {
     marker: Option<(Vec<Glyph>, Rc<Look>, f32)>,
     /// The numbers of the lists that are open.
     numbers: Vec<i32>,
-    pictures: BTreeMap<String, Option<Shown>>,
+    pictures: BTreeMap<String, Found>,
     /// The narrowest and the widest useful width of what is in an element.
     widths: BTreeMap<NodeId, (f32, f32)>,
     page: f32,

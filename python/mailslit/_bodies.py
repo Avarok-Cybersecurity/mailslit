@@ -173,6 +173,7 @@ class Saveable(MSGFile):
         wkOptions: Any = None,
         wkAllowExternalFiles: bool = False,
         fonts: list[str] | None = None,
+        _allowance: Any = None,
         **_: Any,
     ) -> bytes:
         """The content of ``message.pdf``, drawn without another program.
@@ -186,9 +187,9 @@ class Saveable(MSGFile):
                 "have no effect, and nothing is loaded from outside",
                 stacklevel=2,
             )
-        from ._pdf import draw
+        from ._pdf import Allowance, draw
 
-        return draw(self, fonts)
+        return draw(self, fonts, _allowance or Allowance())
 
     def _json_values(self) -> dict[str, Any]:
         return {

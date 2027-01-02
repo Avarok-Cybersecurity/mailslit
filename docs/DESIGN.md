@@ -29,10 +29,10 @@ Rules the code keeps:
 overflow checks on, from the seeds and what earlier runs collected.
 
 - `container`: what was read can be written, and reads the same again.
-- `html`: HTML set on pages gives a complete PDF.
+- `html`: HTML set on pages, with the pictures written into it, gives a complete PDF.
 - `message`: everything in a file is read, and its size stays in proportion.
 - `mime`: the parts of a mail do not overlap and lie where they say.
-- `pdf`: any picture and font put into a document gives a complete PDF.
+- `pdf`: any picture and font put into a document gives a complete PDF; pictures take what they unpack from the allowance, once each.
 - `rtf`: packed and plain RTF and mail headers give text of bounded length.
 
 Without a target: the command line, and the Python and JavaScript layers.

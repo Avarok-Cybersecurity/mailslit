@@ -1,7 +1,7 @@
 //! A paragraph: texts of different looks, pictures and boxes, before it is cut into lines.
 
 use super::edge::shape;
-use super::picture::Seen;
+use super::picture::{Seen, TOO_LARGE};
 use super::Flow;
 use crate::css::{Align, Display, Look};
 use crate::html::{Node, NodeId};
@@ -163,6 +163,7 @@ impl Flow<'_> {
             {
                 paragraph.add_text(words, run);
             }
+            Some(Seen::TooLarge) => paragraph.add_text(TOO_LARGE, run),
             _ => {}
         }
     }

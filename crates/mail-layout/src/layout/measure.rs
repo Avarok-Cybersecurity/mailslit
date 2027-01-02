@@ -2,7 +2,7 @@
 
 use super::block::sides;
 use super::inline::{Inset, Paragraph, Run};
-use super::picture::Seen;
+use super::picture::{Seen, TOO_LARGE};
 use super::Flow;
 use crate::css::{Display, Length};
 use crate::html::{Node, NodeId};
@@ -70,6 +70,7 @@ impl Flow<'_> {
                         });
                         widths.1 = widths.1.max(widths.0);
                     }
+                    Some(Seen::TooLarge) => paragraph.add_text(TOO_LARGE, &run),
                     None => {}
                 },
                 _ => element

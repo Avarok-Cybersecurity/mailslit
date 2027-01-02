@@ -6,7 +6,9 @@ use super::huffman::Decoder;
 use alloc::vec::Vec;
 
 pub(crate) fn inflate(data: &[u8], limit: usize) -> Vec<u8> {
-    let (mut bits, mut out) = (Reader::new(data), Vec::new());
+    // Growing step by step would need three times the memory at the last step.
+    let most = limit.min(data.len().saturating_mul(super::MOST_OF_DEFLATE));
+    let (mut bits, mut out) = (Reader::new(data), Vec::with_capacity(most));
     while let Some(last) = block(&mut bits, &mut out, limit) {
         if last || out.len() >= limit {
             break;

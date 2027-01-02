@@ -23,6 +23,10 @@ const FILES: [(&str, &[u8]); 9] = [
     file!("rgba.png"),
 ];
 
+fn read(file: &[u8]) -> Result<Picture, Refused> {
+    Picture::read(file, &mut Allowance::for_a_mail())
+}
+
 fn rgba(picture: &Picture) -> Vec<u8> {
     let Data::Pixels { colors, pixels, alpha } = &picture.data else { panic!("not decoded") };
     let step = usize::from(*colors);
@@ -37,7 +41,7 @@ fn rgba(picture: &Picture) -> Vec<u8> {
 #[test]
 fn every_format_has_the_pixels_that_another_program_sees() {
     for ((name, file), expected) in FILES.iter().zip(EXPECTED.chunks_exact(SIZE)) {
-        let picture = Picture::read(file).unwrap_or_else(|| panic!("{name}"));
+        let picture = read(file).unwrap_or_else(|_| panic!("{name}"));
         assert_eq!((picture.width, picture.height), (13, 11), "{name}");
         for (at, (ours, theirs)) in rgba(&picture).chunks(4).zip(expected.chunks(4)).enumerate() {
             // What is not visible has no colour.
@@ -52,7 +56,7 @@ fn every_format_has_the_pixels_that_another_program_sees() {
 #[test]
 fn jpeg_is_passed_on() {
     for (file, count) in [(file!("photo.jpg").1, 3), (file!("cmyk.jpg").1, 4)] {
-        let picture = Picture::read(file).unwrap();
+        let picture = read(file).unwrap();
         assert_eq!((picture.width, picture.height), (13, 11));
         assert!(matches!(picture.data, Data::Jpeg { colors, .. } if colors == count));
     }
@@ -65,9 +69,9 @@ fn damaged_files_end() {
             let mut broken = file.to_vec();
             for bits in [0x01, 0x80, 0xff] {
                 broken[at] ^= bits;
-                let _ = Picture::read(&broken);
+                let _ = read(&broken);
             }
-            let _ = Picture::read(&file[..at]);
+            let _ = read(&file[..at]);
         }
     }
 }
@@ -76,7 +80,7 @@ fn damaged_files_end() {
 fn a_huge_claim_is_refused() {
     let mut file = file!("rgba.png").1.to_vec();
     file[16..24].copy_from_slice(&[0, 0, 0xff, 0xff, 0, 0, 0xff, 0xff]);
-    assert_eq!(Picture::read(&file), None);
+    assert_eq!(read(&file), Err(Refused::TooLarge));
 }
 
 #[test]
@@ -87,6 +91,29 @@ fn a_palette_that_ends_within_a_colour_is_refused() {
     for left in 0..8 {
         let header = (file.len() - 14 - left) as u32;
         file[14..18].copy_from_slice(&header.to_le_bytes());
-        assert_eq!(Picture::read(&file).is_some(), left >= 3, "{left}");
+        assert_eq!(read(&file).is_ok(), left >= 3, "{left}");
     }
+}
+
+#[test]
+fn pictures_share_their_allowance() {
+    let file = file!("rgba.png").1;
+    let count = 13 * 11;
+    let mut left = Allowance { pixels: 2 * count + 1, beyond: 0 };
+    assert!(Picture::read(file, &mut left).is_ok() && Picture::read(file, &mut left).is_ok());
+    assert_eq!(left.pixels, 1);
+    assert_eq!(Picture::read(file, &mut left), Err(Refused::TooLarge));
+    assert_eq!(left, Allowance { pixels: 1, beyond: 0 }, "what is refused costs nothing");
+    // Files that are passed on are not unpacked.
+    assert!(Picture::read(file!("photo.jpg").1, &mut left).is_ok());
+}
+
+#[test]
+fn only_pixels_beyond_the_size_of_the_file_need_more() {
+    let mut left = Allowance { pixels: 1000, beyond: 10 };
+    assert_eq!(left.take(100, 1, 1), None);
+    assert_eq!(left.take(74, 1, 1), Some(74));
+    assert_eq!(left, Allowance { pixels: 926, beyond: 0 });
+    assert_eq!(left.take(64, 1, 1), Some(64));
+    assert_eq!(left.take(65, 1, 1), None);
 }

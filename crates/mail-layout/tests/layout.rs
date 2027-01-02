@@ -1,6 +1,6 @@
 //! Where things stand on the strip, and how the strip becomes pages.
 
-use mail_layout::pdf_pages::{About, Document};
+use mail_layout::pdf_pages::{About, Allowance, Document};
 use mail_layout::{to_pdf, Content, Engine, FlowEngine, Item, Paper, Pdf, Pictures, Strip, Text};
 use std::time::{Duration, Instant};
 
@@ -20,7 +20,7 @@ fn content(html: &str) -> Content<'_> {
 }
 
 fn strip(html: &str) -> Strip {
-    FlowEngine.lay_out(&content(html), 500.0, &mut Document::new(()))
+    FlowEngine.lay_out(&content(html), 500.0, &mut Document::new((), Allowance::for_a_mail()))
 }
 
 fn texts(strip: &Strip) -> Vec<(String, &Text)> {
@@ -39,7 +39,13 @@ fn seen(html: &str) -> String {
 }
 
 fn pdf(html: &str) -> Pdf {
-    to_pdf(&FlowEngine, &content(html), Paper::A4, Document::new(()), &About::default())
+    to_pdf(
+        &FlowEngine,
+        &content(html),
+        Paper::A4,
+        Document::new((), Allowance::for_a_mail()),
+        &About::default(),
+    )
 }
 
 fn pages(pdf: &Pdf) -> usize {

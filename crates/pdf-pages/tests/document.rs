@@ -1,6 +1,6 @@
 //! Files as a whole. What independent readers see in them is checked in CI.
 
-use pdf_pages::{About, Document, Family, Font, FontSource, Picture, Rect, Shape, Style};
+use pdf_pages::{About, Allowance, Document, Family, Font, FontSource, Rect, Shape, Stored, Style};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -31,11 +31,12 @@ fn count(file: &[u8], what: &str) -> usize {
 #[test]
 fn the_same_input_gives_the_same_bytes() {
     let make = || {
-        let mut document = Document::new(());
+        let mut document = Document::new((), Allowance::for_a_mail());
         document.add_page(595.0, 842.0);
         written(&mut document, "Plain text, \u{11b} and \u{416}");
-        let picture = Picture::read(include_bytes!("data/rgba.png")).unwrap();
-        let picture = document.add_picture(&picture);
+        let stored = document.add_picture(include_bytes!("data/rgba.png").to_vec());
+        let Stored::Picture { id: picture, width: 13, height: 11 } = stored else { panic!() };
+        assert_eq!(document.add_picture(include_bytes!("data/rgba.png").to_vec()), stored);
         let place = Rect { x: 1.0, y: 1.0, width: 20.0, height: 20.0 };
         document.picture(picture, &Shape::new(place, [[4.0; 2]; 4]));
         document.link(
@@ -53,7 +54,7 @@ fn the_same_input_gives_the_same_bytes() {
 
 #[test]
 fn places_in_the_file_are_right() {
-    let mut document = Document::new(());
+    let mut document = Document::new((), Allowance::for_a_mail());
     for _ in 0..3 {
         document.add_page(100.0, 100.0);
         written(&mut document, "x");
@@ -78,7 +79,7 @@ fn the_host_is_asked_only_for_what_is_needed() {
         (include_bytes!("data/squares.otf"), "/CIDFontType0C"),
     ] {
         let asked = Rc::default();
-        let mut document = Document::new(Squares(Rc::clone(&asked), font));
+        let mut document = Document::new(Squares(Rc::clone(&asked), font), Allowance::for_a_mail());
         document.add_page(100.0, 100.0);
         assert_eq!(
             written(
@@ -96,7 +97,7 @@ fn the_host_is_asked_only_for_what_is_needed() {
 
 #[test]
 fn nothing_is_lost_without_a_font() {
-    let mut document = Document::new(());
+    let mut document = Document::new((), Allowance::for_a_mail());
     document.add_page(100.0, 100.0);
     assert_eq!(written(&mut document, "\u{416}\u{4e2d}\u{5d0}"), 3);
     // More different characters than one font of drawings holds.
@@ -107,7 +108,7 @@ fn nothing_is_lost_without_a_font() {
 
 #[test]
 fn widths_follow_the_design() {
-    let mut document = Document::new(());
+    let mut document = Document::new((), Allowance::for_a_mail());
     let mut width = |text: &str, family, bold| {
         let glyphs = document.glyphs(text, Style { family, bold, italic: false }, true);
         glyphs.iter().map(|glyph| glyph.advance).sum::<f32>()

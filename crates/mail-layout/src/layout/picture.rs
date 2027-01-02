@@ -1,16 +1,20 @@
 //! Pictures that are in the mail itself. Nothing is fetched.
 
-use super::{Flow, Shown};
+use super::{Flow, Found, Shown};
 use crate::css::Look;
 use crate::html::{Element, NodeId};
 use alloc::vec::Vec;
-use pdf_pages::Picture;
+use pdf_pages::Stored;
+
+/// Stands in the place of a picture that was left out.
+pub(super) const TOO_LARGE: &str = "[picture left out: too large]";
 
 /// How an `img` appears.
 pub(super) enum Seen {
     Picture(Shown),
     /// The size that it asks for, without a picture that could be shown.
     Gone(f32, f32),
+    TooLarge,
 }
 
 impl Flow<'_> {
@@ -21,8 +25,12 @@ impl Flow<'_> {
         let look = alloc::rc::Rc::clone(&self.looks[node]);
         let asked =
             (look.width.resolve(room), look.height.resolve(0.0).filter(|height| *height > 0.0));
-        let Some(shown) = self.find(element) else {
-            return Some(Seen::Gone(asked.0.unwrap_or(0.0), asked.1.unwrap_or(0.0)));
+        let shown = match self.find(element) {
+            Found::Picture(shown) => shown,
+            Found::TooLarge => return Some(Seen::TooLarge),
+            Found::Nothing => {
+                return Some(Seen::Gone(asked.0.unwrap_or(0.0), asked.1.unwrap_or(0.0)))
+            }
         };
         let (mut width, mut height) = match asked {
             (Some(width), Some(height)) => (width, height),
@@ -39,8 +47,8 @@ impl Flow<'_> {
         (width > 0.0 && height > 0.0).then_some(Seen::Picture(Shown { width, height, ..shown }))
     }
 
-    fn find(&mut self, element: &Element) -> Option<Shown> {
-        let address = element.attribute("src")?.trim();
+    fn find(&mut self, element: &Element) -> Found {
+        let Some(address) = element.attribute("src").map(str::trim) else { return Found::Nothing };
         if let Some(found) = self.pictures.get(address) {
             return *found;
         }
@@ -51,10 +59,15 @@ impl Flow<'_> {
             }
             _ => self.content.pictures.find(address),
         };
-        let found = file.and_then(|file| Picture::read(&file)).map(|picture| {
-            let id = self.document.add_picture(&picture);
-            Shown { id, width: picture.width as f32 * 0.75, height: picture.height as f32 * 0.75 }
-        });
+        let found = match file.map(|file| self.document.add_picture(file)) {
+            Some(Stored::Picture { id, width, height }) => Found::Picture(Shown {
+                id,
+                width: width as f32 * 0.75,
+                height: height as f32 * 0.75,
+            }),
+            Some(Stored::TooLarge) => Found::TooLarge,
+            Some(Stored::Unknown) | None => Found::Nothing,
+        };
         self.pictures.insert(address.into(), found);
         found
     }
