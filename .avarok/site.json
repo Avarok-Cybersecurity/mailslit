@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "measured_at": "2027-01-01",
+    "measured_at": "2027-01-02",
     "other_targets": [],
     "ours": {
       "compiled_in": 4,
@@ -8,7 +8,7 @@
       "name": "mailslit",
       "registry": "pypi",
       "total": 4,
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     "platform": "x86_64-unknown-linux-gnu",
     "summary": "dependencies: 4, extract-msg at least 21",
@@ -22,7 +22,7 @@
     }
   },
   "generated": "Generated from city.yaml in https://github.com/Avarok-Cybersecurity/avarok-map. Do not edit; open a pull request there.",
-  "generated_from": "247679f37065e1391d035254e0159dba0a0df2f3",
+  "generated_from": "8693e1d56bda347a353976a65dd113e2f14709f6",
   "identity": {
     "category": {
       "id": "copyleft",
@@ -147,6 +147,62 @@
       "tagline": "time scales and epochs"
     },
     {
+      "headline": "16.5× faster than @cdktf/hcl2json 0.21.0 on 268 files of three AWS modules, loading included",
+      "id": "hewstone",
+      "name": "hewstone",
+      "site": "https://hewstone.avarok.net",
+      "tagline": "Terraform files to JSON"
+    },
+    {
+      "headline": "19.72× faster than snailquote 0.3.1 at escaping 4,096 real commit titles",
+      "id": "requote",
+      "name": "requote",
+      "site": "https://requote.avarok.net",
+      "tagline": "string quoting and unquoting"
+    },
+    {
+      "headline": "9.55× faster than ua-parser-js 2.0.11 on 10,100 real user agents, with identical results",
+      "id": "uasift",
+      "name": "uasift",
+      "site": "https://uasift.avarok.net",
+      "tagline": "user-agent parser"
+    },
+    {
+      "headline": "7.86× faster than colored_json 5.0.0 at colouring 632 KB of real JSON text",
+      "id": "jsontint",
+      "name": "jsontint",
+      "site": "https://jsontint.avarok.net",
+      "tagline": "coloured JSON for the terminal"
+    },
+    {
+      "headline": "1,716× faster than tred 16.1.2 on the commit graph of Git 2.47.0, and 1.88× on the graph that gains least",
+      "id": "billhook",
+      "name": "billhook",
+      "site": "https://billhook.avarok.net",
+      "tagline": "fewer arrows in DOT graphs"
+    },
+    {
+      "headline": "27.6× faster than crudini 0.9.6 in a shell script that sets 100 options in PHP's php.ini, and 11.2× with all changes in one call",
+      "id": "tuckpoint",
+      "name": "tuckpoint",
+      "site": "https://tuckpoint.avarok.net",
+      "tagline": "INI files from the shell"
+    },
+    {
+      "headline": "10.8× faster than gprof2dot 2026.12.5 from the cProfile file of a Sphinx build to the graph",
+      "id": "callgrove",
+      "name": "callgrove",
+      "site": "https://callgrove.avarok.net",
+      "tagline": "call graphs from profiles"
+    },
+    {
+      "headline": "21.77× faster than spellbook 0.4.2 at suggesting corrections for English misspellings",
+      "id": "wordsieve",
+      "name": "wordsieve",
+      "site": "https://wordsieve.avarok.net",
+      "tagline": "spell checking and suggestions"
+    },
+    {
       "headline": "LLM inference engine in pure Rust and CUDA, with an OpenAI-compatible server",
       "id": "atlas",
       "name": "atlas",
@@ -175,7 +231,7 @@
       "tagline": "post-quantum encryption SDK"
     },
     {
-      "headline": "Throughput 1.3–5.2× piscina 5.3.2's in every benchmark cell",
+      "headline": "1.3–3.9× the throughput of piscina 5.4.0; a pool starts slower",
       "id": "vortex",
       "name": "vortex",
       "site": "https://vortex.avarok.net",
@@ -210,6 +266,13 @@
       "tagline": "small-frame lossless codec"
     },
     {
+      "headline": "4.53× faster than evalexpr 11.3.1 filtering the earthquakes of a USGS catalog with one formula",
+      "id": "abacist",
+      "name": "abacist",
+      "site": "https://abacist.avarok.net",
+      "tagline": "formulas with variables"
+    },
+    {
       "headline": "Build, make agent-ready (markdown twins, robots/llms/sitemap), gate on Lighthouse 100 + GEO score, and deploy any site to Cloudflare on the free plan.",
       "id": "geoharness",
       "name": "geoharness",
@@ -236,13 +299,13 @@
       "name": "mailslit",
       "registry": "crates.io",
       "url": "https://crates.io/crates/mailslit",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "name": "mailslit",
       "registry": "pypi",
       "url": "https://pypi.org/project/mailslit/",
-      "version": "0.2.0"
+      "version": "0.2.1"
     }
   ],
   "replaces": [
