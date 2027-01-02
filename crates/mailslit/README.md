@@ -5,7 +5,7 @@ RTF, attachments, messages inside messages, named properties.
 
 ```toml
 [dependencies]
-mailslit = "=0.2.0"
+mailslit = "=0.2.1"
 ```
 
 ```rust,no_run

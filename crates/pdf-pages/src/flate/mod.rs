@@ -11,6 +11,9 @@ use alloc::vec::Vec;
 pub(crate) use compress::deflate;
 pub(crate) use inflate::inflate;
 
+/// No byte of deflate (RFC 1951) becomes more: 258 for two bits.
+pub(crate) const MOST_OF_DEFLATE: usize = 1032;
+
 /// Compresses into the zlib format.
 pub(crate) fn zlib(data: &[u8]) -> Vec<u8> {
     let mut out = alloc::vec![0x78, 0x9c];

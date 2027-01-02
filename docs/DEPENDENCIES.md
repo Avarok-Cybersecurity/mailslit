@@ -42,5 +42,5 @@ package does not ask for it.
 
 Releases are published from [`release.yml`](../.github/workflows/release.yml) by trusted publishing:
 PyPI and crates.io accept them from that workflow alone, without a stored token. An exact pin
-(`mailslit==0.2.0`) means that no later version reaches you before you choose it. The crates in a wheel are
+(`mailslit==0.2.1`) means that no later version reaches you before you choose it. The crates in a wheel are
 those of `Cargo.lock` at its tag.

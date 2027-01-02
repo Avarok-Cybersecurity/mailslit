@@ -1,7 +1,7 @@
 //! One page with text in many writing systems: `sampler OUT.pdf [FONT...]`. The fonts are tried in this order.
 //! Prints the lines that a reader has to find in the file.
 
-use pdf_pages::{About, Document, Family, Font, FontSource, Picture, Rect, Shape, Style};
+use pdf_pages::{About, Allowance, Document, Family, Font, FontSource, Rect, Shape, Stored, Style};
 
 struct Files(Vec<String>);
 
@@ -35,7 +35,7 @@ const LINES: [(&str, bool); 14] = [
 fn main() -> std::io::Result<()> {
     let mut arguments = std::env::args().skip(1);
     let out = arguments.next().ok_or_else(|| std::io::Error::other("sampler OUT.pdf [FONT...]"))?;
-    let mut document = Document::new(Files(arguments.collect()));
+    let mut document = Document::new(Files(arguments.collect()), Allowance::for_a_mail());
     document.add_page(595.28, 841.89);
     let mut y = 60.0;
     for (line, rightwards) in LINES {
@@ -62,8 +62,7 @@ fn main() -> std::io::Result<()> {
             .into_iter()
             .enumerate()
     {
-        if let Some(picture) = Picture::read(file) {
-            let picture = document.add_picture(&picture);
+        if let Stored::Picture { id: picture, .. } = document.add_picture(file.to_vec()) {
             document.picture(
                 picture,
                 &Shape::new(

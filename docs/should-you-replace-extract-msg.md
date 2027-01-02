@@ -25,7 +25,7 @@ mailslit is MIT or Apache-2.0. Reading, saving and the command line work under t
 
 ```diff
 - extract-msg==0.60.2
-+ mailslit==0.2.0
++ mailslit==0.2.1
 ```
 
 The pin is exact, so no later version reaches you before you choose it.

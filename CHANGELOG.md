@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2027-01-02
+
+### Added
+
+- `PictureTooLargeWarning`, with the `count` of the pictures that were left out of a PDF file.
+
+### Changed
+
+- The pictures of a mail share an allowance of pixels with those of all mails in it, which grows with the size of their files. A
+  picture that claims more than is left, or more than its data can hold, is left out of the PDF file: words stand in its place.
+- PDF files: the same picture is unpacked and stored once, also when a mail is wider than the page. Unpacking a picture needs less memory.
+
 ## [0.2.0] - 2027-01-01
 
 ### Added
@@ -36,6 +48,7 @@ All notable changes to this project are documented here. The format follows
 - The Rust crate `mailslit`: compound files, messages, compressed RTF, and HTML or text out of RTF.
   No dependencies, no `unsafe`, `no_std` with `alloc`, WebAssembly.
 
-[Unreleased]: https://github.com/Avarok-Cybersecurity/mailslit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Avarok-Cybersecurity/mailslit/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Avarok-Cybersecurity/mailslit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Avarok-Cybersecurity/mailslit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Avarok-Cybersecurity/mailslit/releases/tag/v0.1.0

@@ -3,7 +3,7 @@
 use crate::strip::{Item, Strip};
 use crate::{Content, Engine};
 use alloc::vec::Vec;
-use pdf_pages::{About, Document, Rect, Shape};
+use pdf_pages::{About, Allowance, Document, Rect, Shape};
 
 /// The size of the pages, in points.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -27,6 +27,10 @@ pub struct Pdf {
     pub file: Vec<u8>,
     /// The characters that no font had. Empty boxes stand in their places, and searching finds them.
     pub missing: Vec<char>,
+    /// How many pictures were left out because they are too large. Words stand in their places.
+    pub too_large: usize,
+    /// What is left for the pictures of another mail.
+    pub allowance: Allowance,
 }
 
 /// Mails that are wider than the page are made smaller, but not smaller than this.
@@ -51,7 +55,12 @@ pub fn to_pdf(
         strip.height *= scale;
     }
     draw(&mut document, &strip, paper, height);
-    Pdf { missing: document.missing(), file: document.finish(about) }
+    Pdf {
+        missing: document.missing(),
+        too_large: document.too_large(),
+        allowance: document.allowance(),
+        file: document.finish(about),
+    }
 }
 
 fn draw(document: &mut Document, strip: &Strip, paper: Paper, height: f32) {

@@ -35,7 +35,7 @@ mod _mailslit {
     #[pymodule_export]
     use super::mime::mime_parts;
     #[pymodule_export]
-    use super::pdf::html_to_pdf;
+    use super::pdf::{html_to_pdf, picture_allowance};
     #[pymodule_export]
     use super::text::{
         addressees, decode, header_field, html_from_text, rtf_unpack, rtf_unwrap, sender,

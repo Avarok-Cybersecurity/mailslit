@@ -22,7 +22,7 @@ actions = [
 migration = [
   "# requirements.txt and one import",
   "- extract-msg==0.60.2",
-  "+ mailslit==0.2.0",
+  "+ mailslit==0.2.1",
   "- import extract_msg",
   "+ import mailslit as extract_msg",
 ]

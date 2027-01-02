@@ -1,6 +1,6 @@
 //! The size and the colours of a JPEG file, from its frame header.
 
-use super::{pixels, Data, Picture};
+use super::{Data, Picture};
 
 pub(super) fn read(file: &[u8]) -> Option<Picture> {
     let (mut at, mut adobe) = (2, false);
@@ -28,7 +28,9 @@ fn frame(file: &[u8], part: &[u8], adobe: bool) -> Option<Picture> {
     let &[8, a, b, c, d, colors, ..] = part else { return None };
     let (height, width) =
         (u32::from(u16::from_be_bytes([a, b])), u32::from(u16::from_be_bytes([c, d])));
-    pixels(width, height)?;
+    if width == 0 || height == 0 {
+        return None;
+    }
     let inverted = match colors {
         1 | 3 => false,
         4 => adobe,

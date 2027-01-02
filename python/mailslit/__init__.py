@@ -10,7 +10,7 @@ import logging as _logging
 
 from . import attachments, enums, exceptions, msg_classes, null_date, properties
 from ._open import openMsg, openMsgBulk
-from ._pdf import MissingFontWarning
+from ._pdf import MissingFontWarning, PictureTooLargeWarning
 from .attachments import Attachment, AttachmentBase, SignedAttachment
 from .msg_classes import Message, MSGFile
 from .msg_path import MSGPath
@@ -21,7 +21,7 @@ from .recipient import Recipient
 # A program decides what it shows of the records; without a decision nothing is printed.
 _logging.getLogger(__name__).addHandler(_logging.NullHandler())
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 
 def __getattr__(name):
@@ -34,7 +34,7 @@ def __getattr__(name):
 __all__ = [
     "Attachment", "AttachmentBase", "MSGFile", "MSGPath", "Message",
     "MissingFontWarning", "Named", "NamedProperties",
-    "OleWriter",
+    "OleWriter", "PictureTooLargeWarning",
     "PropertiesStore", "Recipient", "SignedAttachment", "attachments", "enums", "exceptions",
     "msg_classes", "null_date", "openMsg", "openMsgBulk", "properties", "utils",
 ]  # fmt: skip

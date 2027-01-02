@@ -22,3 +22,17 @@ Rules the code keeps:
   host inside WebAssembly. The Python package opens the files.
 - **Names of attachments are never used as paths.** One function makes a safe name out of them, and one place writes files.
 - **No dependencies** of the crate; four crates inside the Python wheel, all of them for `pyo3`.
+
+## Fuzzing
+
+`fuzz/` holds six cargo-fuzz targets. Each runs for two minutes on every change and for half an hour every week, with
+overflow checks on, from the seeds and what earlier runs collected.
+
+- `container`: what was read can be written, and reads the same again.
+- `html`: HTML set on pages, with the pictures written into it, gives a complete PDF.
+- `message`: everything in a file is read, and its size stays in proportion.
+- `mime`: the parts of a mail do not overlap and lie where they say.
+- `pdf`: any picture and font put into a document gives a complete PDF; pictures take what they unpack from the allowance, once each.
+- `rtf`: packed and plain RTF and mail headers give text of bounded length.
+
+Without a target: the command line, and the Python and JavaScript layers.

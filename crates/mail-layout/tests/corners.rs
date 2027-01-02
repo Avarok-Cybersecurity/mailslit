@@ -1,6 +1,6 @@
 //! Round corners: of backgrounds, borders and pictures, and of what lies in them.
 
-use mail_layout::pdf_pages::{Document, Shape};
+use mail_layout::pdf_pages::{Allowance, Document, Shape};
 use mail_layout::{Content, Engine, FlowEngine, Item, Pictures};
 
 const PICTURE: &[u8] = include_bytes!("../../pdf-pages/tests/data/rgba.png");
@@ -16,7 +16,8 @@ impl Pictures for Logo {
 /// Every shape and picture with its radii in points, rounded.
 fn corners(html: &str) -> Vec<[i32; 4]> {
     let content = Content { html, header: "", pictures: &Logo, page_height: 785.0 };
-    let strip = FlowEngine.lay_out(&content, 500.0, &mut Document::new(()));
+    let strip =
+        FlowEngine.lay_out(&content, 500.0, &mut Document::new((), Allowance::for_a_mail()));
     let round = |shape: &Shape| shape.corners.map(|corner| corner[0].round() as i32);
     strip
         .items

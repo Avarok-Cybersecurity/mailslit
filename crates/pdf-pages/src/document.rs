@@ -3,19 +3,16 @@
 use crate::content::{Color, Content, Rect};
 use crate::flate::zlib;
 use crate::fonts::{FontSource, Fonts};
+use crate::image::Allowance;
 use crate::object::{text, Objects, Ref};
+use crate::pictures::{PictureId, Pictures, Stored};
 use crate::shape::Shape;
 use crate::text::{Glyph, Style};
 use crate::used::Used;
-use crate::{pictures, Picture};
 use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt::Write;
-
-/// The number of a picture in a document.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PictureId(usize);
 
 /// What is said about a document. Nothing is filled in: the same content gives the same file.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -44,19 +41,20 @@ pub struct Document {
     objects: Objects,
     fonts: Fonts,
     used: Used,
-    pictures: Vec<Ref>,
+    pictures: Pictures,
     done: Vec<Page>,
     page: Option<(f32, Content, Links)>,
 }
 
 impl Document {
     /// An empty document. `fonts` are asked only for characters that the standard fonts lack; `()` has none.
-    pub fn new(fonts: impl FontSource + 'static) -> Self {
+    /// Its pictures unpack no more than `allowance`.
+    pub fn new(fonts: impl FontSource + 'static, allowance: Allowance) -> Self {
         Document {
             objects: Objects::new(),
             fonts: Fonts::new(Box::new(fonts)),
             used: Used::default(),
-            pictures: Vec::new(),
+            pictures: Pictures::new(allowance),
             done: Vec::new(),
             page: None,
         }
@@ -110,10 +108,19 @@ impl Document {
         }
     }
 
-    /// Stores a picture once. It can be drawn on any page, any number of times.
-    pub fn add_picture(&mut self, picture: &Picture) -> PictureId {
-        self.pictures.push(pictures::write(&mut self.objects, picture));
-        PictureId(self.pictures.len() - 1)
+    /// Stores the picture of a file. It can be drawn on any page, any number of times.
+    pub fn add_picture(&mut self, file: Vec<u8>) -> Stored {
+        self.pictures.add(&mut self.objects, file)
+    }
+
+    /// How many different pictures were too large.
+    pub fn too_large(&self) -> usize {
+        self.pictures.too_large()
+    }
+
+    /// What is left for the pictures of another document.
+    pub fn allowance(&self) -> Allowance {
+        self.pictures.allowance
     }
 
     /// Draws a picture that fills the shape.
@@ -140,10 +147,7 @@ impl Document {
         self.close_page();
         let objects = &mut self.objects;
         let fonts = self.used.write(objects, &self.fonts);
-        let mut list = String::new();
-        for (at, picture) in self.pictures.iter().enumerate() {
-            let _ = write!(list, "/I{at} {picture}");
-        }
+        let list = self.pictures.names();
         let resources = objects.add(&alloc::format!("<</Font<<{fonts}>>/XObject<<{list}>>>>"));
         let tree = objects.reserve();
         let mut kids = String::new();

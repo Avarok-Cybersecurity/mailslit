@@ -1,11 +1,11 @@
 //! The first frame of a GIF file (GIF89a).
 
-use super::{pixels, u16_le, Picture};
+use super::{u16_le, Claim, Picture};
 use alloc::vec::Vec;
 
-pub(super) fn read(file: &[u8]) -> Option<Picture> {
+pub(super) fn read(file: &[u8], claim: &mut Claim<'_>) -> Option<Picture> {
     let (width, height) = (u32::from(u16_le(file, 6)?), u32::from(u16_le(file, 8)?));
-    let count = pixels(width, height)?;
+    let count = claim.pixels(width, height)?;
     let flags = *file.get(10)?;
     let (mut at, global) = palette(file, 13, flags)?;
     let mut clear = None;
@@ -48,7 +48,7 @@ pub(super) fn read(file: &[u8]) -> Option<Picture> {
             }
         }
     }
-    Some(Picture::from_rgba(width, height, &rgba))
+    Some(Picture::from_rgba(width, height, rgba))
 }
 
 fn palette(file: &[u8], at: usize, flags: u8) -> Option<(usize, &[u8])> {

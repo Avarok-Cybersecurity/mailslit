@@ -22,9 +22,10 @@ mod text;
 mod used;
 
 pub use content::{Color, Rect};
-pub use document::{About, Document, PictureId};
+pub use document::{About, Document};
 pub use font::Font;
 pub use fonts::FontSource;
-pub use image::Picture;
+pub use image::Allowance;
+pub use pictures::{PictureId, Stored};
 pub use shape::{Corners, Shape};
 pub use text::{Family, Glyph, Style};

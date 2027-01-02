@@ -76,9 +76,10 @@ def shortened(name, longest):
 class Folder:
     """A folder on the disk."""
 
-    def __init__(self, path) -> None:
+    def __init__(self, path, allowance) -> None:
         from pathlib import Path
 
+        self.allowance = allowance
         self.path = Path(path)
         self.reserved: set[str] = set()
 
@@ -98,7 +99,7 @@ class Folder:
                 reason = error
                 break
             else:
-                return Folder(target)
+                return Folder(target, self.allowance)
         raise OSError(f'Failed to create directory "{self.path / name}". Reason: {reason}')
 
     def add(self, name, data, overwrite=False):
@@ -141,7 +142,8 @@ class _Archive:
 class Place:
     """A folder in an archive. Nothing is written for the folder itself."""
 
-    def __init__(self, archive, path) -> None:
+    def __init__(self, archive, path, allowance) -> None:
+        self.allowance = allowance
         self.archive = archive
         self.path = path
         self.reserved: set[str] = set()
@@ -152,7 +154,7 @@ class Place:
     def inner(self, name):
         for free in (f"{name} ({n})" if n > 1 else name for n in range(1, _MOST_COPIES)):
             if free not in ("", ".", "..") and self._join(free) not in self.archive.names:
-                return Place(self.archive, self.path / free)
+                return Place(self.archive, self.path / free, self.allowance)
         raise OSError(f'Failed to create directory "{self._join(name)}". Reason: it exists')
 
     def add(self, name, data, overwrite=False):
@@ -181,14 +183,18 @@ class Target:
     def __enter__(self):
         from pathlib import Path
 
+        from ._pdf import Allowance
+
+        # One for everything that is saved at once: mails can hold mails.
+        allowance = Allowance()
         path, archive = self._options.get("customPath", ""), self._options.get("zip")
         if not archive:
-            return Folder(Path.cwd() / path)
+            return Folder(Path.cwd() / path, allowance)
         if isinstance(archive, (str, os.PathLike)):
             import zipfile
 
             archive = self._own = zipfile.ZipFile(archive, "a")
-        return Place(_Archive(archive), Path(path))
+        return Place(_Archive(archive), Path(path), allowance)
 
     def __exit__(self, *_) -> None:
         if self._own is not None:

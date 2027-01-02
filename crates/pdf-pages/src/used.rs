@@ -2,6 +2,7 @@
 
 use crate::font::{Font, Subset};
 use crate::fonts::Fonts;
+use crate::image::{Allowance, Picture};
 use crate::object::{Objects, Ref};
 use crate::pictures;
 use crate::text::{standard, Drawing, Glyph};
@@ -187,6 +188,12 @@ fn host_font(objects: &mut Objects, font: &Font, host: &Host) -> Option<Ref> {
     )))
 }
 
+fn empty_box(body: &mut String, width: u16) {
+    // A glyph can be narrower than the space that a box leaves on its sides.
+    let inner = width.max(300) - 120;
+    let _ = write!(body, "60 0 {inner} 700 re 100 40 {} 620 re f*", inner - 80);
+}
+
 fn drawn_font(
     objects: &mut Objects,
     fonts: &Fonts,
@@ -194,16 +201,13 @@ fn drawn_font(
     plain: &str,
 ) -> Ref {
     let (mut procedures, mut names, mut pictures) = (String::new(), String::new(), String::new());
-    let mut widths = Vec::new();
+    let (mut widths, mut allowance) = (Vec::new(), Allowance::for_glyphs());
     for (code, (drawing, _, width)) in part.iter().enumerate() {
         let width = (width * 1000.0 + 0.5) as u16;
         widths.push(width);
         let mut body = alloc::format!("{width} 0 d0\n");
         match *drawing {
-            Drawing::Missing { .. } => {
-                let inner = width - 120;
-                let _ = write!(body, "60 0 {inner} 700 re 100 40 {} 620 re f*", inner - 80);
-            }
+            Drawing::Missing { .. } => empty_box(&mut body, width),
             Drawing::Composed { font, letter } => {
                 let (base, mark, right, up) = standard::composed(font, letter).unwrap_or_default();
                 let _ = write!(
@@ -213,11 +217,14 @@ fn drawn_font(
             }
             Drawing::Bitmap { font, glyph } => {
                 let found = fonts.get(font).and_then(|font| font.bitmap(glyph));
-                if let Some((file, [x, y, width, height])) = found {
-                    if let Some(picture) = crate::Picture::read(file) {
-                        let _ = write!(pictures, "/I{code} {}", pictures::write(objects, &picture));
-                        let _ = write!(body, "q {width} 0 0 {height} {x} {y} cm/I{code} Do Q");
-                    }
+                let found = found.and_then(|(file, place)| {
+                    Some((Picture::read(file, &mut allowance).ok()?, place))
+                });
+                if let Some((picture, [x, y, width, height])) = found {
+                    let _ = write!(pictures, "/I{code} {}", pictures::write(objects, &picture));
+                    let _ = write!(body, "q {width} 0 0 {height} {x} {y} cm/I{code} Do Q");
+                } else {
+                    empty_box(&mut body, width);
                 }
             }
         }

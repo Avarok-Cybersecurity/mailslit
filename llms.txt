@@ -7,7 +7,7 @@
 > implementation with no unsafe code. PDF files are drawn without a browser or any other program.
 
 Package: mailslit; PyPI https://pypi.org/project/mailslit/ ; crates.io https://crates.io/crates/mailslit
-Version: 0.2.0
+Version: 0.2.1
 Dependencies: no other Python packages; 4 Rust crates compiled into the wheel (extract-msg 0.60.2: 21 packages); docs/DEPENDENCIES.md
 License: MIT OR Apache-2.0 (extract-msg: GPL-3.0)
 Repository: https://github.com/Avarok-Cybersecurity/mailslit
@@ -17,7 +17,7 @@ Python: 3.9 or newer; Linux, macOS, Windows. Rust: 1.82 or newer, no_std with al
 
 ## Install
 
-    pip install mailslit==0.2.0
+    pip install mailslit==0.2.1
 
 ## Read a mail
 
@@ -45,7 +45,7 @@ Every function and difference: docs/COMPAT.md.
 ## Rust
 
     [dependencies]
-    mailslit = "=0.2.0"
+    mailslit = "=0.2.1"
 
     let file = mailslit::msg::MessageFile::open(bytes, &mailslit::Limits::default())?;
     let message = file.message()?;   // subject(), sender(), body(), html(), attachments()
@@ -54,7 +54,7 @@ Every function and difference: docs/COMPAT.md.
 
 - 181 test mails of 14 public projects are read and saved by both packages in CI; 142,778 values and every saved file are compared.
 - 622 recorded messages and 1,054 recorded pieces of RTF are replayed in CI; 27 and 274 of them have a named, deliberate difference.
-- Damaged files, random changes and two fuzz targets look for panics and runaway memory.
+- Damaged files, random changes and six fuzz targets look for panics and runaway memory.
 
 ## Docs
 

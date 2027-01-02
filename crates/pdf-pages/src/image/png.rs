@@ -1,6 +1,6 @@
 //! PNG (ISO/IEC 15948): every colour type, depth and order of lines.
 
-use super::{pixels, Picture};
+use super::{Claim, Picture};
 use crate::flate::unzlib;
 use alloc::vec::Vec;
 
@@ -22,12 +22,12 @@ impl Header {
         }
     }
 
-    fn line(&self, width: usize) -> usize {
-        (width * self.channels() * usize::from(self.depth)).div_ceil(8)
+    fn line(&self, width: usize) -> Option<usize> {
+        Some(width.checked_mul(self.channels() * usize::from(self.depth))?.div_ceil(8))
     }
 }
 
-pub(super) fn read(file: &[u8]) -> Option<Picture> {
+pub(super) fn read(file: &[u8], claim: &mut Claim<'_>) -> Option<Picture> {
     let (mut at, mut header, mut palette, mut clear, mut packed) =
         (8, None, &[][..], &[][..], Vec::new());
     while let Some(head) = file.get(at..at + 8) {
@@ -45,16 +45,19 @@ pub(super) fn read(file: &[u8]) -> Option<Picture> {
         at = end.checked_add(4)?;
     }
     let header = header?;
-    let count = pixels(header.width, header.height)?;
-    let mut rgba = alloc::vec![0u8; count * 4];
     let lines = passes(&header);
-    let size = lines.iter().map(|pass| (header.line(pass.width) + 1) * pass.height).sum();
+    let size = lines.iter().try_fold(0usize, |size, pass| {
+        size.checked_add(header.line(pass.width)?.checked_add(1)?.checked_mul(pass.height)?)
+    })?;
+    claim.holds(packed.len(), size)?;
+    let count = claim.pixels(header.width, header.height)?;
     let mut data = unzlib(&packed, size);
     // What is missing at the end of a cut file stays empty.
     data.resize(size, 0);
+    let mut rgba = alloc::vec![0u8; count.checked_mul(4)?];
     let mut rest = &mut data[..];
     for pass in lines {
-        let line = header.line(pass.width) + 1;
+        let line = header.line(pass.width)? + 1;
         let (part, other) = rest.split_at_mut(line * pass.height);
         rest = other;
         unfilter(part, line, (header.channels() * usize::from(header.depth)).div_ceil(8))?;
@@ -69,7 +72,8 @@ pub(super) fn read(file: &[u8]) -> Option<Picture> {
             }
         }
     }
-    Some(Picture::from_rgba(header.width, header.height, &rgba))
+    drop(data);
+    Some(Picture::from_rgba(header.width, header.height, rgba))
 }
 
 fn read_header(part: &[u8]) -> Option<Header> {

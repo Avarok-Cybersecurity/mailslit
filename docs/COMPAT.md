@@ -131,6 +131,7 @@ The layout is mailslit's own, and not the one of a browser pixel by pixel.
 |---|---|
 | paragraphs, headings, lists, tables with joined cells, colours, borders, round corners, links, alignment, `<style>` with simple selectors | drawn |
 | pictures that are attached to the mail or written into it (PNG, JPEG, GIF, BMP) | drawn |
+| pictures with more pixels than a mail may hold, or than their data can | left out: words stand in their places, and a `PictureTooLargeWarning` has their `count` |
 | pictures on the web | never fetched; their alternative text is shown |
 | Latin letters with all European accents | the 14 standard fonts of PDF, which are not in the file |
 | Greek, Cyrillic, Hebrew, Arabic, Chinese, Japanese, Korean, symbols, emoji | a font of the system, or of `fonts=[…]`; the used letters are stored in the file. Without a font: empty boxes that can still be searched, and a `MissingFontWarning` that names the scripts |

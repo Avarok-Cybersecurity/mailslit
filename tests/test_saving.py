@@ -1,10 +1,12 @@
 """Saving what nobody should be able to abuse: names, links, sizes and depths."""
 
+import base64
 import io
 import os
 import tracemalloc
 import warnings
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -149,3 +151,30 @@ def test_an_attached_message_keeps_its_named_properties():
     sink = io.BytesIO()
     alone.export(sink)
     assert mailslit.openMsg(sink.getvalue()).location == "Room 1"
+
+
+def test_pictures_of_all_mails_in_a_mail_share_one_allowance(tmp_path, monkeypatch):
+    """The allowance is made small here, so that small pictures reach its end."""
+    data = Path(__file__).parents[1] / "crates/pdf-pages/tests/data"
+
+    def item(name, **more):
+        picture = base64.b64encode((data / name).read_bytes()).decode()
+        html = f"<img src='data:image/png;base64,{picture}'>text"
+        props = [*NOTE, ["0037001F", "s"], ["10130102", {"text": html}]]
+        return {"props": props, **more}
+
+    inner = {"props": [["37050003", 5]], "msg": item("deep.png")}
+    both = mailslit.openMsg(build(item("rgba.png", attachments=[inner])))
+
+    def too_large(pixels):
+        monkeypatch.setattr(mailslit._pdf._mailslit, "picture_allowance", lambda: (pixels, pixels))
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            both.save(pdf=True, customPath=tmp_path)
+        return [w.message.count for w in seen if w.category is mailslit.PictureTooLargeWarning]
+
+    assert too_large(2 * 13 * 11) == []
+    assert too_large(2 * 13 * 11 - 1) == [1]
+    assert too_large(0) == [1, 1]
+    monkeypatch.undo()
+    assert both.getSavePdfBody() == both.getSavePdfBody()

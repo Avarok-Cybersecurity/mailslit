@@ -93,7 +93,7 @@ def save_message(message, target, options):
     inner = {name: value for name, value in options.items() if name != "customFilename"}
     saved = None if options.get("skipAttachments") else _save_all(message, folder, inner)
     if kind is not None:
-        folder.put(f"message.{kind}", _body_file(message, kind, options, saved))
+        folder.put(f"message.{kind}", _body_file(message, kind, options, saved, folder.allowance))
     return found
 
 
@@ -107,14 +107,14 @@ def _save_all(message, folder, options):
     return paths
 
 
-def _body_file(message, kind, options, saved):
+def _body_file(message, kind, options, saved, allowance):
     if kind == "html":
         prepared = options.get("preparedHtml", False)
         return message.getSaveHtmlBody(prepared, options.get("charset", "utf-8"))
     if kind == "rtf":
         return message.getSaveRtfBody()
     if kind == "pdf":
-        return message.getSavePdfBody(**options)
+        return message.getSavePdfBody(**options, _allowance=allowance)
     if kind == "json":
         values = json.loads(message.getJson())
         if saved is not None:
