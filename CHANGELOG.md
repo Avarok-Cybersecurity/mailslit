@@ -8,6 +8,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.2.1] - 2027-01-02
 
+### Security
+
+- 0.2.0 only, when a mail is saved as PDF: pictures could claim far more pixels than they hold, and all of them were unpacked. A
+  mail of 14 KB kept the process busy for 77 seconds and took 5.5 GB of memory; 0.2.1 needs 1.2 seconds and 364 MB for it. Update
+  if you save mails of strangers as PDF. Reading mails, version 0.1.0 and the Rust crate are not affected.
+
 ### Added
 
 - `PictureTooLargeWarning`, with the `count` of the pictures that were left out of a PDF file.
